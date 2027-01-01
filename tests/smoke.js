@@ -99,6 +99,10 @@ const T={
     res[k]={peak:d.reduce((a,v)=>Math.max(a,Math.abs(v)),0),rms:rms(d),harsh:high(d,2500)}}
    S.ctx=null;return res});
   for(const[k,v]of Object.entries(r)){assert(v.rms>.005,k+' 소리가 거의 없음 '+JSON.stringify(v));assert(v.peak<.6,k+' 너무 큼 '+JSON.stringify(v));if(k!=='겹침')assert(v.peak<.45,k+' 막는 구간에 닿아 일그러짐 '+JSON.stringify(v));assert(v.harsh<.12,k+' 고음이 거침 '+JSON.stringify(v))}},
+ async 'A-03 녹음을 처음에 못 받아도 다시 누르면 받아 온다'(p){
+  let n=0,down=true;await p.route('**/snd/*.mp3',r=>{n++;return down?r.abort():r.continue()});await p.reload();await p.waitForTimeout(800);assert(n>=2);assert(!await p.evaluate(()=>S.rec.clap||S.rec.crowd));
+  down=false;await p.waitForTimeout(2500);await p.click('#doors a[href="#ovation"]');await p.waitForFunction(()=>S.rec.clap&&S.rec.crowd,null,{timeout:8000});
+  const k=n;await p.click('#back');await p.waitForTimeout(2500);await p.click('#doors a[href="#triumph"]');await p.waitForTimeout(500);assert.equal(n,k,'받은 뒤에는 다시 요청하지 않는다')},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},

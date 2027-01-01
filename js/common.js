@@ -12,7 +12,7 @@ const S={mute:false,ep:0,
   c.threshold.value=-20;c.knee.value=16;c.ratio.value=5;c.attack.value=.006;c.release.value=.25;g.gain.value=.55;
   w.curve=Float32Array.from({length:2049},(_,i)=>{const v=i/1024-1;const m=Math.abs(v);return m<.45?v:Math.sign(v)*(.45+.15*Math.tanh((m-.45)/.15))});
   o.connect(h).connect(l).connect(c).connect(g).connect(w).connect(x.destination);S.out=o},
- on(){try{if(!S.ctx){S.ctx=new AudioContext();S.wire()}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
+ on(){S.load();try{if(!S.ctx){S.ctx=new AudioContext();S.wire()}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
  fade(o,v,s=.03){o.gain.setTargetAtTime(v,S.ctx.currentTime,s)},
  // 방을 나가면 울리던 소리를 끊는다 (뚝 소리가 나지 않게 짧게 줄인다)
  cut(){S.ep++;try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;const o=S.out;S.fade(o,0);setTimeout(()=>o.disconnect(),250);S.wire()},
@@ -27,7 +27,9 @@ const S={mute:false,ep:0,
  door(){S.tone(90,60,1.5,.3,'sawtooth',0,420)},
  cough(){S.burst(.13,600,1.4,.9);S.later(()=>S.burst(.17,480,1.4,.7),230)},
  // 실제 녹음(snd/). 짧은 녹음을 겹쳐 이어 길게 튼다. 매번 시작점과 빠르기를 바꿔 반복이 티 나지 않게 한다
- rec:{},load(){for(const n of ['clap','crowd'])fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(1,1,44100).decodeAudioData(b)).then(b=>{S.rec[n]=b}).catch(()=>{})},
+ // 받지 못하면 다음에 화면을 누를 때 다시 받는다 (2초에 한 번까지)
+ rec:{},tried:{},load(){for(const n of ['clap','crowd']){if(S.rec[n]||performance.now()<S.tried[n])continue;S.tried[n]=Infinity;
+  fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(1,1,44100).decodeAudioData(b)).then(b=>{S.rec[n]=b}).catch(()=>{S.tried[n]=performance.now()+2000})}},
  play(n,sec,vol,up,down,slow=1){const x=S.ctx,b=S.rec[n];if(!x||!b)return;const t=x.currentTime,end=t+sec,all=x.createGain(),X=.7;
   all.gain.setValueAtTime(0,t);all.gain.linearRampToValueAtTime(vol,t+up);all.gain.setValueAtTime(vol,Math.max(t+up,end-down));all.gain.linearRampToValueAtTime(0,end);all.connect(S.out);
   for(let a=t,first=true;a<end;first=false){const s=x.createBufferSource(),g=x.createGain(),r=slow*R(.95,1.05),o=first?R(0,.4):R(0,.8),l=(b.duration-o-.05)/r;s.buffer=b;s.playbackRate.value=r;
