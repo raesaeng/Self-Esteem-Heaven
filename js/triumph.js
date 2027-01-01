@@ -20,7 +20,7 @@ function arch(a,F,hy){const k=F/a.z,cx=W/2,y=hy+1.55*k,p=(x,w,t,b,c)=>{g.fillSty
  p(-1.5,.42,3.5,0,'#f3dfbd');p(1.08,.42,3.5,0,'#f3dfbd');p(-1.5,.12,3.5,0,'#d6b487');p(1.08,.12,3.5,0,'#d6b487');
  g.fillStyle='#e9cfa5';g.beginPath();g.moveTo(cx-1.5*k,y-2.6*k);g.lineTo(cx-1.08*k,y-2.6*k);g.quadraticCurveTo(cx,y-4.1*k,cx+1.08*k,y-2.6*k);g.lineTo(cx+1.5*k,y-2.6*k);g.lineTo(cx+1.5*k,y-4.4*k);g.lineTo(cx-1.5*k,y-4.4*k);g.fill();p(-1.62,3.24,4.6,4.36,'#f8e8ca');
  p(-1.42,.26,2.4,1.3,'#c22f3f');p(1.16,.26,2.4,1.3,'#c22f3f');
- if(k>24){g.fillStyle='#7d1420';g.textAlign='center';g.font=`${.42*k}px "Black Han Sans",sans-serif`;g.fillText(a.t,cx,y-3.82*k,2.7*k)}}
+ if(k>24&&y-3.82*k>150){g.fillStyle='#7d1420';g.textAlign='center';g.font=`${.42*k}px "Black Han Sans",sans-serif`;g.fillText(a.t,cx,y-3.82*k,2.7*k)}}
 function horse(b){const u=Math.min(W*.5,H*.3,250)/200;g.save();g.translate(W/2+Math.sin(T*3.2)*3*u,H+10+b*u);g.scale(u,u);
  g.fillStyle='#6b3f26';g.beginPath();g.moveTo(-82,0);g.quadraticCurveTo(-62,-120,-34,-176);g.lineTo(-38,-218);g.quadraticCurveTo(-18,-208,-13,-184);g.lineTo(13,-184);g.quadraticCurveTo(18,-208,38,-218);g.lineTo(34,-176);g.quadraticCurveTo(62,-120,82,0);g.fill();
  g.fillStyle='#8a5636';g.beginPath();g.moveTo(-82,0);g.quadraticCurveTo(-62,-120,-34,-176);g.quadraticCurveTo(-32,-90,-36,0);g.fill();
@@ -45,6 +45,7 @@ function frame(dt){
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;frame(dt);raf=requestAnimationFrame(loop)}
 async function talk(id){let i=0;await sleep(500);while(id===run){const l=LINES[i%LINES.length];her.textContent=l;if(i%LINES.length===0)S.fanfare();S.roar(4.4,l.startsWith('와')?.16:.08,l.startsWith('와')?5:1);S.applause(4.4,l.startsWith('와')?260:120,1);if(l.startsWith('와'))love=1;i++;await sleep(3700)}}
 function greet(){S.on();love=Math.min(1.6,love+.8);S.roar(3,.16,3);S.applause(3,240,1.2)}
+$('tcard').onclick=()=>keepsake('개선장군','아무 일도 이루지 않고 돌아오다',['그래도 돌아오셨다. 그거면 됐다.'],(p,w,h)=>{const s=Math.max(w/cv.width,h/cv.height),W=cv.width*s,H=cv.height*s;p.drawImage(cv,(w-W)/2,(h-H)*.5,W,H)});
 $('wave').onclick=()=>{wave=3;greet();if(still)frame(0)};
 cv.onpointerdown=e=>{greet();for(let i=0;i<14;i++)petals.push({x:e.offsetX+R(-50,50),y:e.offsetY+R(-50,20),v:R(50,170),r:R(5,9),a:R(0,7),c:pick(['#ff9fb2','#fff6df','#c22f3f'])})};
 rooms.triumph={name:'개선장군',enter(){run++;if(!spr.length)sprites();pp=Array.from({length:130},()=>person(R(1,FAR)));arches=[8,19,30].map((z,i)=>({z,t:SIGN[i]}));petals=[];T=0;love=.6;wave=0;her.textContent='';size();talk(run);if(still)frame(0);else{last=performance.now();raf=requestAnimationFrame(loop)}},leave(){run++;cancelAnimationFrame(raf)}};

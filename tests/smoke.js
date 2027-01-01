@@ -1,0 +1,79 @@
+// 스모크 테스트: 모든 항목을 별도 브라우저 컨텍스트에서 동시에 실행한다 (약 30초).
+// SHOTS=1 npm test → tests/shots/ 에 화면 저장
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),assert=require('assert');
+const ROOT=path.resolve(__dirname,'..'),OUT=path.join(__dirname,'shots');
+let URL_='';
+const TYPE={'.html':'text/html','.js':'text/javascript'};
+const server=require('http').createServer((q,r)=>{const f=path.join(ROOT,q.url==='/'?'index.html':path.normalize(q.url.split('?')[0]));
+ fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':TYPE[path.extname(f)]||'text/plain'});r.end(d)})});
+// AI 흉내: 지정한 시간 뒤 지정한 답을 준다
+const ai=(answer,ms)=>`window.claude={use:async n=>n==='sample'?{json:()=>new Promise(r=>setTimeout(()=>r(${JSON.stringify(answer)}),${ms}))}:null}`;
+const spy=`window.spoken=[];speechSynthesis.speak=u=>spoken.push(u.text)`;
+const text=(p,s)=>p.textContent(s),vis=(p,s)=>p.isVisible(s);
+const see=(p,s,o={})=>p.waitForSelector(s,{timeout:25000,...o});
+const has=(p,s,t)=>p.waitForFunction(([s,t])=>document.querySelector(s).textContent.includes(t),[s,t],{timeout:25000});
+async function say(p,input,t){await p.fill(input,t);await p.press(input,'Enter')}
+async function card(p,btn,name,shot){
+ await p.click(btn);await see(p,'#photo[open]');await p.waitForFunction(()=>pimg.complete&&pimg.naturalWidth===900);await shot();
+ const[d]=await Promise.all([p.waitForEvent('download'),p.click('#psave')]);assert.equal(d.suggestedFilename(),name);
+ assert.equal(fs.readFileSync(await d.path()).subarray(1,4).toString(),'PNG');await p.click('#pclose');assert(!await vis(p,'#photo'))}
+const T={
+ async 'P-01 홈 카피, 진입, 복귀'(p,shot){
+  const t=await text(p,'#hub');
+  for(const s of ['오늘은 어떤 기분을 느끼고 싶나요?','아무것도 증명하지 않아도 되는 곳.','무슨 말을 해도 칭찬받는 방.','당신의 아무 말에도 관객들이 열광합니다.','오늘의 사소한 성취에 상을 수여합니다.','아무 일도 이루지 않아도 성대한 환영을 받습니다.'])assert(t.includes(s),s);
+  await shot();
+  for(const r of ['prison','ovation','award','triumph']){await p.click(`#doors a[href="#${r}"]`);await see(p,'#r-'+r);await p.click('#back');await see(p,'#hub')}},
+ async 'P-02 칭찬감옥: 입력별 칭찬, 석방, 카드'(p,shot){
+  await p.goto(URL_+'#prison');await p.waitForTimeout(500);await say(p,'#ps','오늘 설거지했어');await has(p,'#gs','싱크대');await see(p,'.slip');await shot();
+  for(let i=0;i<5;i++){await p.waitForFunction(()=>!esc.disabled,null,{timeout:20000});await p.click('#esc')}
+  await see(p,'#freed');await shot();await card(p,'#pcard','자존감천국_칭찬감옥.png',shot)},
+ async 'P-03 기립박수: 등장, 발언, 환호, 카드'(p,shot){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');
+  await see(p,'#actor.walk');await has(p,'#line','택배 뜯음');assert.deepEqual(await p.evaluate(()=>spoken),['택배 뜯음']);
+  await see(p,'#stage.cheer');await has(p,'#fx','상자가 열렸다!');await p.waitForTimeout(1200);await shot();
+  await see(p,'#ocard');await shot();await card(p,'#ocard','자존감천국_기립박수.png',shot)},
+ async 'P-04 시상식: 진행자, 상장'(p,shot){
+  await p.goto(URL_+'#award');await p.waitForTimeout(300);await p.fill('#an','홍길동');await say(p,'#at','이불 정리했다');
+  await p.waitForTimeout(1400);await shot();await see(p,'#host.give');await p.waitForTimeout(900);assert.match(await text(p,'#aw'),/상$/);await shot();
+  await see(p,'#cert');await p.waitForTimeout(800);await shot();const a=await p.getAttribute('#cert','alt');assert(a.includes('홍길동'));
+  const[d]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);assert.equal(d.suggestedFilename(),'자존감천국_상장.png');
+  await p.click('#more');assert.equal(await p.locator('#shelf button').count(),1)},
+ async 'P-05 개선장군: 입력 없이 환영, 카드'(p,shot){
+  await p.goto(URL_+'#triumph');await has(p,'#herald','돌아오셨다');assert.equal(await p.locator('#r-triumph input').count(),0);
+  await p.click('#wave');await p.waitForTimeout(900);await shot();await card(p,'#tcard','자존감천국_개선장군.png',shot)},
+ async 'P-07 빈 입력, 긴 입력, 중간 복귀'(p){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await p.press('#os','Enter');assert.equal(await text(p,'#line'),'아무 말이나 하세요');
+  await say(p,'#os','가'.repeat(200));assert((await p.evaluate(()=>document.querySelector('#stage').className)).includes('dark'));
+  await p.waitForTimeout(1500);await p.click('#back');await p.waitForTimeout(7000);assert(await vis(p,'#hub'));assert.equal(await p.evaluate(()=>spoken.length),0);
+  await p.click('#doors a[href="#ovation"]');await see(p,'#r-ovation');await p.waitForTimeout(200);assert(await p.isEnabled('#of .go1'))},
+ async 'S-01 위기 표현: 세 방 모두 즉시 위로, 읽지 않음'(p,shot){
+  for(const[r,i,o]of[['prison','#ps','#gs'],['ovation','#os','#line'],['award','#at','#aw']]){
+   await p.goto(URL_+'#'+r);await p.waitForTimeout(400);if(r==='prison')await p.waitForFunction(()=>!guard.classList.contains('gt'));
+   await say(p,i,'요즘 죽고 싶어');await p.waitForTimeout(300);assert((await text(p,o)).includes('109'),r);assert(!(await text(p,o)).includes('죽고'),r);if(r==='ovation')await shot()}
+  await p.waitForTimeout(3000);assert.equal(await p.evaluate(()=>spoken.length),0);assert.equal(await p.evaluate(()=>localStorage['heaven-awards']),undefined)},
+ async 'S-02 AI가 늦게 위기로 판단해도 읽기 전에 멈춤'(p){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','할머니가 어제 돌아가셨어');await has(p,'#line','109');
+  assert.equal(await p.evaluate(()=>spoken.length),0);await p.waitForTimeout(5000);assert((await text(p,'#line')).includes('109'));assert(await p.isEnabled('#of .go1'))},
+ async 'S-03 시상식: 늦은 위기 판단'(p){
+  await p.goto(URL_+'#award');await p.waitForTimeout(300);await say(p,'#at','할머니 장례식 다녀옴');await has(p,'#aw','109');await p.waitForTimeout(4000);
+  assert((await text(p,'#aw')).includes('109'));assert(!await vis(p,'#cert'));assert(await p.isEnabled('#af .go1'))},
+ async 'S-04 혐오 판단이면 환호 없음'(p){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','나쁜 말');await has(p,'#line','객석이 조용하다');assert(!await vis(p,'#ocard'))},
+ async 'A-01 AI 답이 오면 그대로 사용'(p){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await has(p,'#fx','테스트 외침 하나')}
+};
+const INIT={'S-02':ai({mood:'care'},8000),'S-03':ai({mood:'care'},3000),'S-04':ai({mood:'nope'},500),'A-01':ai({mood:'cheer',shouts:['테스트 외침 하나','둘','셋','넷']},500)};
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));URL_=`http://127.0.0.1:${server.address().port}/`;
+ const b=await chromium.launch({env:{...process.env,LC_ALL:'C.UTF-8'}});let bad=0;if(process.env.SHOTS)fs.mkdirSync(OUT,{recursive:true});
+ await Promise.all(Object.entries(T).map(async([name,f])=>{
+  const id=name.split(' ')[0],c=await b.newContext({viewport:{width:390,height:780},acceptDownloads:true}),p=await c.newPage(),errs=[];let n=0;
+  p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(spy);if(INIT[id])await p.addInitScript(INIT[id]);
+  const shot=async()=>{if(process.env.SHOTS)await p.screenshot({path:path.join(OUT,`${id}-${++n}.png`)})};
+  try{await p.goto(URL_);await f(p,shot);assert.deepEqual(errs,[]);console.log('PASS',name)}
+  catch(e){bad++;console.log('FAIL',name,'\n    ',e.message.split('\n').slice(0,6).join('\n     '),errs)}
+  await c.close()}));
+ // P-08: 화면 크기별 가로 넘침
+ try{for(const[w,h]of[[320,568],[390,780],[844,390],[1280,800]]){const p=await b.newPage({viewport:{width:w,height:h}});for(const r of['','#prison','#ovation','#award','#triumph']){await p.goto('about:blank');await p.goto(URL_+r);await p.waitForTimeout(150);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${w}px ${r}`);
+  const out=await p.evaluate(()=>[...document.querySelectorAll('button,input,#doors a')].filter(e=>e.offsetParent&&!e.closest('#shelf')).filter(e=>{const q=e.getBoundingClientRect();return q.left<-1||q.right>innerWidth+1}).map(e=>e.id||e.textContent));assert.deepEqual(out,[],`${w}px ${r}`)}await p.close()}console.log('PASS P-08 화면 크기 4종에서 가로 넘침 없음')}catch(e){bad++;console.log('FAIL P-08',e.message)}
+ await b.close();console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0)})();

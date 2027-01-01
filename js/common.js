@@ -21,7 +21,7 @@ const S={mute:false,ctx:null,out:null,
  fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.13,.05,.08][i],'sawtooth',a)))},
  speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;u.pitch=.6;speechSynthesis.speak(u)}catch(e){}}};
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
-const HARD=/죽고\s*싶|죽을래|죽어\s*버리|자살|자해|살기\s*싫|살고\s*싶지\s*않|사라지고\s*싶|뛰어내리|유서|목숨/;
+const HARD=/죽고\s*싶|죽을래|죽어\s*버리|자살|자해|살기\s*싫|살고\s*싶지\s*않|사라지고\s*싶|뛰어내리|유서|목숨|죽었으면\s*좋|없어지고\s*싶|그만\s*살/;
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';
 // v: 답(없으면 null). onCare: 늦게 온 답이 care일 때
@@ -31,5 +31,28 @@ async function ask(said,prompt,wait,onCare){
  const p=(async()=>{const s=await samP;if(!s)return null;const v=await s.json(prompt+'\n'+MOOD,{modelTier:'default',cache:false});return v&&typeof v==='object'?v:null})().catch(()=>null);
  p.then(v=>{if(late&&v?.mood==='care')onCare?.()});
  const v=await Promise.race([p,sleep(wait).then(()=>null)]);late=!v;return v}
+// 이미지 저장: claude.ai에선 downloads, 따로 배포하면 일반 다운로드, 둘 다 안 되면 길게 누르기
+let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')||null}catch(e){}})();
+const canSave=()=>!!dl||!window.claude;
+async function saveImg(filename,data){if(dl)return dl.save({filename,data});const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+const BIG='"Black Han Sans",sans-serif',TXT='"IBM Plex Sans KR",sans-serif';
+const fonts=t=>Promise.race([Promise.all([`60px ${BIG}`,`30px ${TXT}`,`600 40px ${TXT}`].map(f=>document.fonts.load(f,t))),sleep(2500)]).catch(()=>{});
+function wrap(g,t,w){const out=[];let l='';for(const word of t.split(' ')){let x=l?l+' '+word:word;if(g.measureText(x).width>w&&l){out.push(l);x=word}while(g.measureText(x).width>w){let k=x.length;while(g.measureText(x.slice(0,k)).width>w)k--;out.push(x.slice(0,k));x=x.slice(k)}l=x}if(l)out.push(l);return out}
+// 기념 카드: 위에는 장면, 아래에는 글
+const svgImg=async(el,w,h)=>{const c=el.cloneNode(true);c.setAttribute('width',w);c.setAttribute('height',h);const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(c));await i.decode();return i};
+let shot=null,shotUrl='';
+async function keepsake(room,title,lines,paint){
+ const here=location.hash;await fonts(room+title+lines.join('')+'자존감 천국');
+ const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');
+ g.fillStyle='#fff8e6';g.fillRect(0,0,900,1200);g.save();g.beginPath();g.rect(36,36,828,664);g.clip();g.translate(36,36);await paint(g,828,664);g.restore();
+ g.textAlign='center';g.fillStyle='#b3202f';let fs=64,T;do{g.font=`${fs}px ${BIG}`;T=wrap(g,title,800);fs-=6}while(T.length>2&&fs>34);
+ let y=790;T.slice(0,3).forEach(l=>{g.fillText(l,450,y);y+=fs+16});
+ g.fillStyle='#3d1029';g.font=`600 31px ${TXT}`;y+=8;for(const t of lines){const L=wrap(g,t,780);if(y+L.length*43>1115)break;L.forEach(l=>{g.fillText(l,450,y);y+=43});y+=12}
+ g.font=`30px ${BIG}`;g.fillStyle='#d98a1f';g.fillText('자존감 천국 · '+room,450,1160);
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));if(location.hash!==here)return;
+ shot={b,n:`자존감천국_${room.replace(/ /g,'')}.png`};if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(b);
+ $('pimg').src=shotUrl;$('pimg').alt=`기념 카드. ${title}. ${lines.join(' ')}`;$('psave').hidden=!canSave();$('psave').textContent='카드 저장';$('phint').textContent=canSave()?'':'카드를 길게 누르면 저장할 수 있어요';if(!$('photo').open)$('photo').showModal()}
+$('pclose').onclick=()=>$('photo').close();
+$('psave').onclick=async()=>{try{await saveImg(shot.n,shot.b);$('psave').textContent='저장했어요'}catch(e){$('phint').textContent='저장이 안 됐어요. 카드를 길게 눌러 저장해보세요'}};
 const str=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
 function confetti(box,n,cols=['#ff9fb2','#fff1cf','#e8364f','#5f8cff']){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='c';e.style.cssText=`left:${R(0,100)}%;background:${pick(cols)};--x:${R(-90,90)}px;animation-duration:${R(2.2,4.6)}s;animation-delay:${R(0,1.6)}s`;box.append(e);setTimeout(()=>e.remove(),6500)}}

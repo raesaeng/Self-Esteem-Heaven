@@ -18,7 +18,7 @@ JSON만 출력: {"mood":"cheer","praise":"..."}`,20000,()=>{if(id===run){gs.text
  if(id!==run)return;
  if(v?.mood==='care')gs.textContent=CARE;
  else if(v?.mood==='nope')await say('그 말은 칭찬하지 않겠습니다. 다른 말을 들려주십시오.',id);
- else{if(!fb.length)fb=shuffle(FB);const p=str(v?.praise,140)||fb.pop();log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,1200,1,1);add(3+(Math.random()*6|0))}
+ else{if(!fb.length)fb=shuffle(FB);const p=str(v?.praise,140)||(r=>r&&!log.includes(r)?r:fb.pop())(rule(t)?.praise);log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,1200,1,1);add(3+(Math.random()*6|0))}
  lock(false)}
 const NO=['나가신다고요? 그 결단력 때문에 더 못 보내드립니다. 5년 추가.','열쇠 말씀이십니까. 아까 감동해서 삼켰습니다.','문 쪽을 바라보시는 눈빛도 훌륭하십니다. 10년 추가.','이렇게 예의 바른 탈옥 시도는 처음입니다. 기록에 남기겠습니다.'];
 async function escape(){
@@ -33,5 +33,6 @@ async function enter(){reset();const id=run;await sleep(300);if(id===run)say('�
 $('pc').onclick=e=>{const b=e.target.closest('button');if(b)b.id==='esc'?escape():tell(b.textContent)};
 $('pf').onsubmit=e=>{e.preventDefault();const t=$('ps').value.trim();if(!t||busy)return;$('ps').value='';$('ps').blur();tell(t)};
 $('again').onclick=enter;
+$('pcard').onclick=()=>keepsake('칭찬감옥',`형량 ${years}년, 석방`,log.length?log.slice(-3):['아무 말 안 하고도 여기까지 오셨습니다.'],async(g,w,h)=>{g.fillStyle='#e0a03a';g.fillRect(0,0,w,h);g.fillStyle='#c4852a';for(let y=58;y<h;y+=61)g.fillRect(0,y,w,3);g.drawImage(await svgImg(guard.querySelector('svg'),640,640),94,40);g.fillStyle='#3a2a38';for(let i=0;i<4;i++)g.fillRect(w-20-i*34,0,15,h)});
 rooms.prison={name:'칭찬감옥',enter,leave(){run++}};
 }
