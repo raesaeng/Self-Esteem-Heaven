@@ -23,7 +23,7 @@ JSON만 출력: {"mood":"cheer","shouts":["..."]}`,24000,()=>{if(ok())care()});
  if(!on){actor.classList.add('walk');actor.classList.remove('off');const w=stage.clientWidth,s=$('steps');for(let i=0;i<6;i++){S.foot();s.style.left=Math.min(w*.42,8+w*(.02+i*.075))+'px';s.classList.remove('on');void s.offsetWidth;s.classList.add('on');await sleep(433);if(!ok())return}actor.classList.remove('walk');on=true}
  else{S.foot();await sleep(450);S.foot()}
  await sleep(900);if(!ok())return;S.clunk();mode('lit');await sleep(1600);if(!ok())return;
- await Promise.race([p,sleep(6000)]);if(!ok())return; // 소리 내어 읽기 전에 판단을 기다린다
+ line.textContent='…';await p;if(!ok())return;line.textContent=''; // 소리 내어 읽기 전에 판단을 끝까지 기다린다 (최대 24초)
  S.speak(t);actor.classList.add('talk');for(const ch of t){line.textContent+=ch;await sleep(105);if(!ok())return}
  await sleep(350);actor.classList.remove('talk');const q=sleep(2300);setTimeout(()=>ok()&&S.cough(),1000);
  const v=await p;await q;if(!ok())return;
