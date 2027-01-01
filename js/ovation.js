@@ -26,9 +26,9 @@ JSON만 출력: {"mood":"cheer","shouts":["..."]}`,24000,()=>halt());
  line.textContent='…';const v=await p;if(!ok())return;line.textContent='';
  if(v.mood==='wait'){line.className='small';line.textContent='마이크가 잠깐 끊겼어요. 한 번만 더 말해줄래요?';lock(false);return}
  if(v.mood==='nope'){S.cough();line.className='small';line.textContent='(객석이 조용하다. 그 말엔 박수가 안 나온다.)';lock(false);return}
- if(!v.unsure) // 소리 내어 읽기 전에 판단을 끝까지 기다린다 (24초가 넘으면 공연하지 않는다)
- S.speak(t);actor.classList.add('talk');for(const ch of t){line.textContent+=ch;await sleep(105);if(!ok())return}
- await sleep(350);actor.classList.remove('talk');const q=sleep(2300);setTimeout(()=>ok()&&S.cough(),1000);
+ // 소리 내어 읽기 전에 판단을 끝까지 기다린다 (24초가 넘으면 공연하지 않는다)
+ const voice=v.unsure?null:S.speak(t);actor.classList.add('talk');for(const ch of t){line.textContent+=ch;await sleep(105);if(!ok())return}
+ await voice;if(!ok())return;await sleep(350);actor.classList.remove('talk');const q=sleep(2300);setTimeout(()=>ok()&&S.cough(),1000);
  await q;if(!ok())return;
  {let s=(Array.isArray(v?.shouts)?v.shouts:[]).map(x=>str(x,40)).filter(Boolean).slice(0,8);if(s.length<4)s=[...(rule(t)?.shouts||[]),...shuffle(FALL)].slice(0,8);said=t;heard=s.slice(0,3);await cheer(s,0,id);if(!ok())return;$('bow').hidden=$('ocard').hidden=false}
  lock(false)}

@@ -103,6 +103,12 @@ const T={
   let n=0,down=true;await p.route('**/snd/*.mp3',r=>{n++;return down?r.abort():r.continue()});await p.reload();await p.waitForTimeout(800);assert(n>=3);assert(!await p.evaluate(()=>Object.keys(S.rec).length));
   down=false;await p.waitForTimeout(2500);await p.click('#doors a[href="#ovation"]');await p.waitForFunction(()=>Object.keys(S.rec).length===3,null,{timeout:8000});
   const k=n;await p.click('#back');await p.waitForTimeout(2500);await p.click('#doors a[href="#triumph"]');await p.waitForTimeout(500);assert.equal(n,k,'받은 뒤에는 다시 요청하지 않는다')},
+ async 'P-03b 목소리가 늦게 끝나면 그때까지 환호하지 않음'(p){
+  await p.evaluate(()=>{speechSynthesis.speak=u=>{setTimeout(()=>u.onstart?.(),200);setTimeout(()=>{window.ended=performance.now();u.onend?.()},6000)};new MutationObserver(()=>{if(stage.classList.contains('cheer'))window.cheered??=performance.now()}).observe(stage,{attributes:true})});
+  await p.evaluate(()=>{location.hash='ovation'});await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await see(p,'#stage.cheer');const[e,c]=await p.evaluate(()=>[window.ended,window.cheered]);assert(e&&c-e>1000,`환호가 낭독보다 먼저 시작됨 ${e} ${c}`)},
+ async 'P-03c 낭독 중 나가면 대기가 끝나고, 소리를 끄면 기다리지 않음'(p){
+  await p.evaluate(()=>{speechSynthesis.speak=u=>setTimeout(()=>u.onstart?.(),50);S.mute=false});
+  const r=await p.evaluate(async()=>{const t=performance.now(),q=S.speak('긴 말');setTimeout(()=>S.cut(),400);await q;const a=performance.now()-t;S.mute=true;const u=performance.now();await S.speak('긴 말');return[a,performance.now()-u]});assert(r[0]<1000&&r[1]<100,JSON.stringify(r))},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},

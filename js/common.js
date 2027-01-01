@@ -16,7 +16,7 @@ const S={mute:false,ep:0,
  on(){S.load();try{if(!S.ctx){S.ctx=new AudioContext();S.wire()}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
  fade(o,v,s=.03){o.gain.setTargetAtTime(v,S.ctx.currentTime,s)},
  // 방을 나가면 울리던 소리를 끊는다 (뚝 소리가 나지 않게 짧게 줄인다)
- cut(){S.ep++;try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;const o=S.master;S.fade(o,0);setTimeout(()=>o.disconnect(),250);S.wire()},
+ cut(){S.ep++;S.hush?.();try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;const o=S.master;S.fade(o,0);setTimeout(()=>o.disconnect(),250);S.wire()},
  // vol은 최댓값 기준: 조각이 많이 겹쳐도 1을 넘지 않게 맞춘다
  noise(sec,fill,freq,q,vol){const x=S.ctx;if(!x)return;const n=x.sampleRate*sec|0,b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0);fill(d,n,x.sampleRate);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>1)for(let i=0;i<n;i++)d[i]/=m;const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f).connect(g).connect(S.out);s.start()},
  burst(sec,f,q,v){S.noise(sec,(d,n,sr)=>{const a=sr*.003;for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/a)*(1-i/n)**3},f,q,v)},
@@ -39,7 +39,11 @@ const S={mute:false,ep:0,
  roar(vol){S.play(pick(['cheer1','cheer1','cheer2']),vol*.6,R(.94,1.03))},
  drum(sec){S.noise(sec,(d,n,sr)=>{const g=sr/22|0,up=sr*.002;for(let s=0;s<n;s+=g){let z=0;for(let i=0;i<g&&s+i<n;i++){z+=.16*(Math.random()*2-1-z);d[s+i]=2.4*z*Math.min(1,i/up)*Math.exp(-i/(sr*.016))*(.25+.75*s/n)}}},320,.5,1.3)},
  fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.15,.05,.11][i],'sawtooth',a,1300)))},
- speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=.85;u.volume=.7;speechSynthesis.speak(u)}catch(e){}}};
+ // 낭독이 끝나면 풀린다. 소리를 껐거나, 목소리가 없거나, 방을 나가면 바로 풀린다
+ speak(t){return new Promise(done=>{let timer;const end=()=>{clearTimeout(timer);S.hush=null;done()};
+  try{if(S.mute||!window.speechSynthesis)return done();S.hush?.();speechSynthesis.cancel();const u=S.utter=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=.85;u.volume=.7;
+   const stop=()=>{end();try{speechSynthesis.cancel()}catch(e){}};S.hush=end;u.onend=u.onerror=()=>S.utter===u&&end();
+   timer=setTimeout(stop,2000);u.onstart=()=>{if(S.utter===u&&S.hush){clearTimeout(timer);timer=setTimeout(stop,5000+t.length*400)}};speechSynthesis.speak(u)}catch(e){end()}})}};
 S.load();
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
