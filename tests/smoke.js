@@ -86,6 +86,18 @@ const T={
   await p.evaluate(()=>{location.hash='award'});await see(p,'#shelf button');await p.evaluate(()=>document.querySelectorAll('#shelf button').forEach(b=>b.click()));
   await see(p,'#cert');await p.waitForTimeout(1500);const shown=await p.evaluate(async()=>[...new Uint8Array(await(await fetch(cert.src)).arrayBuffer())]);
   const[d]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);assert(Buffer.from(shown).equals(fs.readFileSync(await d.path())),'화면과 저장 파일이 다름')},
+ async 'A-02 소리: 겹쳐도 크기와 거친 고음이 기준 안'(p){
+  const r=await p.evaluate(async()=>{
+   const res={},sc={박수:()=>{S.applause(4,620,1.5);S.roar(4,.25)},시상:()=>{S.fanfare();S.applause(4,240,1.3)},드럼:()=>S.drum(2.6),말소리:()=>{for(let i=0;i<40;i++)S.talk(i*.046)},겹침:()=>{S.fanfare();for(let i=0;i<5;i++){S.roar(4,.16);S.applause(4,260,1.2)}}};
+   // hz 위 에너지의 비율 (FFT, 2^17개 표본)
+   const high=(d,hz)=>{const N=1<<17,r=new Float64Array(N),m=new Float64Array(N);for(let i=0;i<N;i++){let j=0;for(let b=0;b<17;b++)j|=(i>>b&1)<<16-b;r[j]=d[i]||0}
+    for(let L=2;L<=N;L*=2)for(let k=0;k<L/2;k++){const c=Math.cos(2*Math.PI*k/L),s=-Math.sin(2*Math.PI*k/L);for(let i=k;i<N;i+=L){const q=i+L/2,x=r[q]*c-m[q]*s,y=r[q]*s+m[q]*c;r[q]=r[i]-x;m[q]=m[i]-y;r[i]+=x;m[i]+=y}}
+    let a=0,h=0;for(let i=1;i<N/2;i++){const e=r[i]**2+m[i]**2;a+=e;if(i*44100/N>hz)h+=e}return h/a};
+   const rms=d=>Math.sqrt(d.reduce((a,v)=>a+v*v,0)/d.length);
+   for(const[k,f]of Object.entries(sc)){const x=new OfflineAudioContext(1,44100*4,44100);S.ctx=x;S.wire();f();const b=await x.startRendering(),d=b.getChannelData(0);
+    res[k]={peak:d.reduce((a,v)=>Math.max(a,Math.abs(v)),0),rms:rms(d),harsh:high(d,2500)}}
+   S.ctx=null;return res});
+  for(const[k,v]of Object.entries(r)){assert(v.rms>.005,k+' 소리가 거의 없음 '+JSON.stringify(v));assert(v.peak<.6,k+' 너무 큼 '+JSON.stringify(v));assert(v.harsh<.12,k+' 고음이 거침 '+JSON.stringify(v))}},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},

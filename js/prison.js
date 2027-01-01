@@ -1,7 +1,7 @@
 {
 const gs=$('gs'),cell=$('cell'),guard=$('guard');let run=0,busy=false,years=0,tries=0,log=[],talk=[];
 const lock=b=>{busy=b;$('pf').querySelectorAll('button').forEach(e=>e.disabled=b)};
-async function say(t,id){gs.textContent='';guard.classList.add('gt');for(const ch of t){if(id!==run)return;gs.textContent+=ch;if(ch!==' ')S.tone(R(130,175),R(110,140),.05,.13,'square');await sleep(ch==='.'||ch===','?230:46)}guard.classList.remove('gt')}
+async function say(t,id){gs.textContent='';guard.classList.add('gt');for(const ch of t){if(id!==run)return;gs.textContent+=ch;if(ch!==' ')S.talk();await sleep(ch==='.'||ch===','?230:46)}guard.classList.remove('gt')}
 const SLOT=[[2,80,-5],[66,78,4],[34,85,-2],[-6,66,3],[78,64,-4],[8,87,3],[60,88,-3]];
 function slip(t){const box=$('slips'),i=log.length-1,[x,y,r]=SLOT[i%7];if(box.children.length>=7)box.firstChild.remove();const e=document.createElement('div');e.className='slip';e.textContent=t;e.style.cssText=`left:min(${x}%,calc(100% - 120px));top:${y}%;transform:rotate(${r}deg)`;box.append(e)}
 const lean=()=>guard.style.setProperty('--z',Math.min(1.32,1+log.length*.05+tries*.04));
@@ -19,14 +19,14 @@ JSON만 출력: {"mood":"cheer","praise":"..."}`,20000,()=>{if(id===run){run++;g
  if(v?.mood==='care')gs.textContent=CARE;
  else if(v.mood==='wait')await say('죄송합니다. 제가 잠시 말을 놓쳤습니다. 한 번만 더 들려주시겠습니까.',id);
  else if(v?.mood==='nope')await say('그 말은 칭찬하지 않겠습니다. 다른 말을 들려주십시오.',id);
- else{if(!fb.length)fb=shuffle(FB);const p=str(v?.praise,140)||(r=>r&&!log.includes(r)?r:fb.pop())(rule(t)?.praise);log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,1200,1,1);add(3+(Math.random()*6|0))}
+ else{if(!fb.length)fb=shuffle(FB);const p=str(v?.praise,140)||(r=>r&&!log.includes(r)?r:fb.pop())(rule(t)?.praise);log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,900,1,.5);add(3+(Math.random()*6|0))}
  lock(false)}
 const NO=['나가신다고요? 그 결단력 때문에 더 못 보내드립니다. 5년 추가.','열쇠 말씀이십니까. 아까 감동해서 삼켰습니다.','문 쪽을 바라보시는 눈빛도 훌륭하십니다. 10년 추가.','이렇게 예의 바른 탈옥 시도는 처음입니다. 기록에 남기겠습니다.'];
 async function escape(){
  if(busy)return;const id=++run;lock(true);S.on();S.clunk();
  if(tries<NO.length){add([5,3,10,7][tries]);const t=NO[tries++];lean();await say(t,id);if(id===run)lock(false);return}
  await say('졌습니다. 석방입니다.',id);if(id!==run)return;
- cell.classList.add('open');S.tone(90,60,1.5,.5,'sawtooth');await sleep(1700);if(id!==run)return;
+ cell.classList.add('open');S.door();await sleep(1700);if(id!==run)return;
  $('fl').innerHTML='';(log.length?log:['아무 말 안 하고도 여기까지 오셨습니다.']).forEach(t=>{const l=document.createElement('li');l.textContent=t;$('fl').append(l)});
  $('freed').hidden=false;$('pf').hidden=true;lock(false)}
 function reset(){run++;years=tries=0;log=[];talk=[];$('slips').textContent='';$('term').textContent='형량 0년';cell.classList.remove('open');guard.classList.remove('gt');guard.style.setProperty('--z',1);$('freed').hidden=true;$('pf').hidden=false;lock(false)}

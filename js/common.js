@@ -5,24 +5,36 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let visit=0; // 방을 옮길 때마다 늘어난다
 const S={mute:false,ep:0,
  later(f,ms){const e=S.ep;setTimeout(()=>e===S.ep&&f(),ms)},
- ctx:null,out:null,
- on(){try{if(!S.ctx){S.ctx=new AudioContext();S.out=S.ctx.createGain();S.out.gain.value=S.mute?0:.8;S.out.connect(S.ctx.createDynamicsCompressor()).connect(S.ctx.destination)}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
- // 방을 나가면 울리던 소리를 끊는다
- cut(){S.ep++;try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;S.out.disconnect();S.out=S.ctx.createGain();S.out.gain.value=S.mute?0:.8;S.out.connect(S.ctx.createDynamicsCompressor()).connect(S.ctx.destination)},
- ready(){return S.ctx&&S.ctx.state==='running'||S.ctx},
- noise(sec,fill,freq,q,vol){const x=S.ctx;if(!x)return;const n=x.sampleRate*sec|0,b=x.createBuffer(1,n,x.sampleRate);fill(b.getChannelData(0),n,x.sampleRate);const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f).connect(g).connect(S.out);s.start()},
- burst(sec,f,q,v){S.noise(sec,(d,n)=>{for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3},f,q,v)},
- tone(f1,f2,sec,vol,type='sine',at=0){const x=S.ctx;if(!x)return;const t=x.currentTime+at,o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+sec);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+sec);o.connect(g).connect(S.out);o.start(t);o.stop(t+sec+.05)},
- foot(){S.tone(120,45,.13,.8);S.burst(.05,1800,1,.5)},
- clunk(){S.tone(190,50,.16,1,'square');S.burst(.12,2600,.8,1.4)},
- cough(){S.burst(.13,700,1.4,1.1);S.later(()=>S.burst(.17,560,1.4,.9),230)},
- applause(sec,dense,vol){S.noise(sec,(d,n,sr)=>{for(let k=0;k<sec*dense;k++){const p=Math.random(),env=Math.min(1,p*14)*(1-p)**.7,s=p*n|0,l=sr*R(.006,.016)|0,a=env*R(.25,1);for(let i=0;i<l&&s+i<n;i++)d[s+i]+=(Math.random()*2-1)*a*(1-i/l)**2}},1500,.45,vol)},
- roar(sec,vol,whistle=4){const x=S.ctx;if(!x)return;const t=x.currentTime,f=x.createBiquadFilter(),g=x.createGain();f.type='bandpass';f.Q.value=1.3;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1150,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.3);g.gain.linearRampToValueAtTime(vol*.6,t+sec*.6);g.gain.linearRampToValueAtTime(.0001,t+sec);f.connect(g).connect(S.out);
-  for(let i=0;i<20;i++){const o=x.createOscillator(),b=R(150,520);o.type='sawtooth';o.frequency.setValueAtTime(b*.75,t);o.frequency.linearRampToValueAtTime(b*1.12,t+R(.3,.9));o.frequency.linearRampToValueAtTime(b*.8,t+sec);o.detune.value=R(-40,40);o.connect(f);o.start(t+R(0,.25));o.stop(t+sec)}
-  for(let i=0;i<whistle;i++)S.tone(R(1500,1900),R(2500,3100),R(.3,.6),.1,'sine',R(.5,sec*.7))},
- drum(sec){S.noise(sec,(d,n,sr)=>{const g=sr/24|0;for(let s=0;s<n;s+=g)for(let i=0;i<g&&s+i<n;i++)d[s+i]=(Math.random()*2-1)*Math.exp(-i/(sr*.012))*(.25+.75*s/n)},900,.5,1.6)},
- fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.13,.05,.08][i],'sawtooth',a)))},
- speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;u.pitch=.6;speechSynthesis.speak(u)}catch(e){}}};
+ ctx:null,out:null,VOL:.7,
+ // 마지막 단: 귀를 찌르는 고음을 깎고, 겹친 소리를 눌러 주고, 어떤 경우에도 0.6을 넘지 않게 둥글게 막는다
+ wire(){const x=S.ctx,o=x.createGain(),h=x.createBiquadFilter(),l=x.createBiquadFilter(),c=x.createDynamicsCompressor(),g=x.createGain(),w=x.createWaveShaper();
+  o.gain.value=S.mute?0:S.VOL;h.type='highshelf';h.frequency.value=2200;h.gain.value=-9;l.type='lowpass';l.frequency.value=6500;l.Q.value=-3;
+  c.threshold.value=-20;c.knee.value=16;c.ratio.value=5;c.attack.value=.006;c.release.value=.25;g.gain.value=.55;
+  w.curve=Float32Array.from({length:2049},(_,i)=>{const v=i/1024-1;return .6*Math.tanh(v/.6)});
+  o.connect(h).connect(l).connect(c).connect(g).connect(w).connect(x.destination);S.out=o},
+ on(){try{if(!S.ctx){S.ctx=new AudioContext();S.wire()}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
+ fade(o,v,s=.03){o.gain.setTargetAtTime(v,S.ctx.currentTime,s)},
+ // 방을 나가면 울리던 소리를 끊는다 (뚝 소리가 나지 않게 짧게 줄인다)
+ cut(){S.ep++;try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;const o=S.out;S.fade(o,0);setTimeout(()=>o.disconnect(),250);S.wire()},
+ // vol은 최댓값 기준: 조각이 많이 겹쳐도 1을 넘지 않게 맞춘다
+ noise(sec,fill,freq,q,vol){const x=S.ctx;if(!x)return;const n=x.sampleRate*sec|0,b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0);fill(d,n,x.sampleRate);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>1)for(let i=0;i<n;i++)d[i]/=m;const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f).connect(g).connect(S.out);s.start()},
+ burst(sec,f,q,v){S.noise(sec,(d,n,sr)=>{const a=sr*.003;for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/a)*(1-i/n)**3},f,q,v)},
+ // soft: 배음이 많은 파형은 이 주파수 위를 깎아 부드럽게 낸다
+ tone(f1,f2,sec,vol,type='sine',at=0,soft=0){const x=S.ctx;if(!x)return;const t=x.currentTime+at,o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+sec);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+sec);let n=o;if(soft){const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=soft;f.Q.value=-3;n=o.connect(f)}n.connect(g).connect(S.out);o.start(t);o.stop(t+sec+.05)},
+ talk(at=0){S.tone(R(140,185),R(118,150),.07,.2,'triangle',at)},
+ foot(){S.tone(120,45,.13,.6);S.burst(.05,900,1,.3)},
+ clunk(){S.tone(170,50,.18,.6,'triangle');S.burst(.1,1300,.8,.5)},
+ door(){S.tone(90,60,1.5,.3,'sawtooth',0,420)},
+ cough(){S.burst(.13,600,1.4,.9);S.later(()=>S.burst(.17,480,1.4,.7),230)},
+ applause(sec,dense,vol){S.noise(sec,(d,n,sr)=>{const up=sr*.0015;for(let k=0;k<sec*dense;k++){const p=Math.random(),env=Math.min(1,p*9)*(1-p)**.7,s=p*n|0,l=sr*R(.012,.028)|0,a=env*R(.2,.8);let z=0;const c=R(.18,.42);for(let i=0;i<l&&s+i<n;i++){z+=c*(Math.random()*2-1-z);d[s+i]+=2*z*a*Math.min(1,i/up)*(1-i/l)**2}}},1200,.5,vol*1.15)},
+ // 환호: 숨소리 같은 잡음에 목소리를 옅게 섞는다
+ roar(sec,vol,whistle=2){const x=S.ctx;if(!x)return;const t=x.currentTime,f=x.createBiquadFilter(),g=x.createGain();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(760,t+.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.45);g.gain.linearRampToValueAtTime(vol*.6,t+sec*.6);g.gain.linearRampToValueAtTime(.0001,t+sec);f.connect(g).connect(S.out);
+  for(let i=0;i<14;i++){const o=x.createOscillator(),b=R(150,430);o.type='triangle';o.frequency.setValueAtTime(b*.8,t);o.frequency.linearRampToValueAtTime(b*1.12,t+R(.4,1));o.frequency.linearRampToValueAtTime(b*.85,t+sec);o.detune.value=R(-40,40);o.connect(f);o.start(t+R(0,.25));o.stop(t+sec)}
+  S.noise(sec,(d,n)=>{for(let i=0;i<n;i++){const p=i/n;d[i]=(Math.random()*2-1)*Math.min(1,p*8)*(1-p)}},700,.8,vol*1.4);
+  for(let i=0;i<whistle;i++)S.tone(R(1100,1300),R(1500,1800),R(.3,.5),.02,'sine',R(.5,sec*.7))},
+ drum(sec){S.noise(sec,(d,n,sr)=>{const g=sr/22|0,up=sr*.002;for(let s=0;s<n;s+=g){let z=0;for(let i=0;i<g&&s+i<n;i++){z+=.16*(Math.random()*2-1-z);d[s+i]=2.4*z*Math.min(1,i/up)*Math.exp(-i/(sr*.016))*(.25+.75*s/n)}}},320,.5,1.3)},
+ fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.15,.05,.11][i],'sawtooth',a,1300)))},
+ speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=.85;u.volume=.7;speechSynthesis.speak(u)}catch(e){}}};
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';
