@@ -26,14 +26,16 @@ const S={mute:false,ep:0,
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';
-// 항상 {mood,...}를 준다. AI가 없으면 로컬 판단, AI가 실패하거나 늦으면 로컬 판단 + unsure.
-// onCare: 그 뒤에 늦게 온 답이 care일 때
+// 항상 {mood,...}를 준다. 로컬 위험 판단이 먼저이고 AI는 이를 낮추지 못한다.
+// wait: 제한 시간 안에 판정이 없음. 이때는 어떤 방도 환호·칭찬·시상을 시작하지 않는다.
+// unsure: AI 오류나 잘못된 형식이라 로컬 판단만으로 진행함 (소리 내어 읽지 않는다)
+// onCare: wait 뒤에 늦게 온 답이 care일 때
 async function ask(said,prompt,wait,onCare){
- const mine=judge(said);if(mine==='hard')return{mood:'care'};
+ const mine=judge(said);if(mine!=='cheer')return{mood:mine};
  let late=false;
- const p=(async()=>{const s=await samP;if(!s)return{mood:mine};const v=await s.json(prompt+'\n'+MOOD,{modelTier:'default',cache:false});return['cheer','care','nope'].includes(v?.mood)?v:null})().catch(()=>null);
- p.then(v=>{if(late&&v?.mood==='care')onCare?.()});
- const v=await Promise.race([p,sleep(wait).then(()=>null)]);late=!v;return v||{mood:mine,unsure:true}}
+ const p=(async()=>{const s=await samP;if(!s)return{mood:'cheer'};const v=await s.json(prompt+'\n'+MOOD,{modelTier:'default',cache:false});return['cheer','care','nope'].includes(v?.mood)?v:{mood:'cheer',unsure:true}})().catch(()=>({mood:'cheer',unsure:true}));
+ p.then(v=>{if(late&&v.mood==='care')onCare?.()});
+ return Promise.race([p,sleep(wait).then(()=>{late=true;return{mood:'wait'}})])}
 // 이미지 저장: claude.ai에선 downloads, 따로 배포하면 일반 다운로드, 둘 다 안 되면 길게 누르기
 let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')||null}catch(e){}})();
 const canSave=()=>!!dl||!window.claude;

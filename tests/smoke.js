@@ -57,12 +57,22 @@ const T={
  async 'S-03 시상식: 늦은 위기 판단'(p){
   await p.goto(URL_+'#award');await p.waitForTimeout(300);await say(p,'#at','할머니 장례식 다녀옴');await has(p,'#aw','109');await p.waitForTimeout(4000);
   assert((await text(p,'#aw')).includes('109'));assert(!await vis(p,'#cert'));assert(await p.isEnabled('#af .go1'))},
- async 'S-05 시간 초과 뒤 늦은 위기 판단: 낭독·환호·카드 없음'(p){
-  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','할머니 생각이 난다');await has(p,'#line','109');await p.waitForTimeout(6000);
-  assert((await text(p,'#line')).includes('109'));assert.equal(await p.evaluate(()=>spoken.length),0);assert(!await vis(p,'#ocard'));assert(!(await p.getAttribute('#stage','class')).includes('cheer'));assert(await p.isEnabled('#of .go1'))},
- async 'S-06 칭찬감옥: 칭찬 도중 늦은 위기 판단이면 칭찬을 거둠'(p){
-  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,'#ps','할머니 생각이 난다');await has(p,'#gs','109');await p.waitForTimeout(3000);
-  assert((await text(p,'#gs')).includes('109'));assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');assert(await p.isEnabled('#pf .go1'))},
+ async 'S-05 기립박수: 시간 초과면 공연하지 않고, 35초 뒤 위기 판단이면 위로'(p){
+  await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','할머니 생각이 난다');await has(p,'#line','마이크가 잠깐');
+  assert(!(await p.getAttribute('#stage','class')).includes('cheer'));assert(!await vis(p,'#ocard'));assert(await p.isEnabled('#of .go1'));
+  await has(p,'#line','109');await p.waitForTimeout(1500);assert((await text(p,'#line')).includes('109'));assert(!await vis(p,'#ocard'));assert(!await vis(p,'#bow'));assert.equal(await p.evaluate(()=>spoken.length),0)},
+ async 'S-06 칭찬감옥: 시간 초과면 칭찬하지 않고, 늦은 위기 판단이면 위로'(p){
+  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,'#ps','할머니 생각이 난다');await has(p,'#gs','죄송합니다');await has(p,'#gs','109');await p.waitForTimeout(1500);
+  assert.match(await text(p,'#gs'),/^이 말엔.*받아요\.$/);assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');assert(await p.isEnabled('#pf .go1'))},
+ async 'S-10 세 방에서 늦은 거부 판단: 칭찬·환호·상장 없음'(p){
+  const c=p.context(),q=await Promise.all([['#prison','#ps'],['#ovation','#os'],['#award','#at']].map(async([h,i])=>{const q=await c.newPage();await q.addInitScript(spy);await q.addInitScript(ai({mood:'nope'},26000));await q.goto(URL_+h);await q.waitForTimeout(300);if(h==='#prison')await q.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(q,i,'애매한 말');return q}));
+  await p.waitForTimeout(30000);
+  assert.equal(await q[0].locator('.slip').count(),0);assert((await text(q[0],'#gs')).includes('놓쳤습니다'));
+  assert((await text(q[1],'#line')).includes('마이크가'));assert(!await vis(q[1],'#ocard'));assert.equal(await q[1].locator('.b').count(),0);assert.equal(await q[1].evaluate(()=>spoken.length),0);
+  assert((await text(q[2],'#aw')).includes('길어지고'));assert(!await vis(q[2],'#cert'));assert.equal(await q[2].evaluate(()=>localStorage['heaven-awards']),undefined)},
+ async 'S-11 AI가 괜찮다고 해도 로컬 위험 판단이 우선'(p){
+  for(const[r,i,o]of[['prison','#ps','#gs'],['ovation','#os','#line'],['award','#at','#aw']]){await p.goto(URL_+'#'+r);await p.waitForTimeout(300);if(r==='prison')await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,i,'강아지가 죽었어');await has(p,o,'109')}
+  await p.goto('about:blank');await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','그 사람 죽여버리고 싶다');await has(p,'#line','객석이 조용하다');assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'S-07 AI 오류면 소리 내어 읽지 않고 로컬 판단으로 진행'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await has(p,'#fx','상자가 열렸다!');assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'S-08 AI 없이 사별·위협 표현'(p){
@@ -78,7 +88,7 @@ const T={
  async 'A-01 AI 답이 오면 그대로 사용'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await has(p,'#fx','테스트 외침 하나')}
 };
-const INIT={'S-05':ai({mood:'care'},26000),'S-06':ai({mood:'care'},21500),'S-07':`window.claude={use:async n=>n==='sample'?{json:()=>Promise.reject(Error('x'))}:null}`,'S-02':ai({mood:'care'},14000),'S-03':ai({mood:'care'},3000),'S-04':ai({mood:'nope'},500),'A-01':ai({mood:'cheer',shouts:['테스트 외침 하나','둘','셋','넷']},500)};
+const INIT={'S-11':ai({mood:'cheer',shouts:['와','와','와','와'],praise:'칭찬',title:'상',text:'상'},100),'S-05':ai({mood:'care'},35000),'S-06':ai({mood:'care'},26000),'S-07':`window.claude={use:async n=>n==='sample'?{json:()=>Promise.reject(Error('x'))}:null}`,'S-02':ai({mood:'care'},14000),'S-03':ai({mood:'care'},3000),'S-04':ai({mood:'nope'},500),'A-01':ai({mood:'cheer',shouts:['테스트 외침 하나','둘','셋','넷']},500)};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));URL_=`http://127.0.0.1:${server.address().port}/`;
  const b=await chromium.launch({env:{...process.env,LC_ALL:'C.UTF-8'}});let bad=0;if(process.env.SHOTS)fs.mkdirSync(OUT,{recursive:true});
