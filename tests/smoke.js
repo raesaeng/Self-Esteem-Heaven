@@ -103,12 +103,16 @@ const T={
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'P-07c 카드 만드는 중 나갔다 재진입하면 카드가 뜨지 않음'(p){
   await p.goto(URL_+'#triumph');await p.waitForTimeout(1500);await p.evaluate(()=>{tcard.click();location.hash='';});await p.waitForTimeout(50);await p.evaluate(()=>{location.hash='triumph'});await p.waitForTimeout(3000);assert(!await vis(p,'#photo'))},
+ async 'P-07e 거부 대사 중 나갔다 와서 새로 말해도 입력 잠금이 유지됨'(p){
+  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'),null,{timeout:20000});
+  await p.evaluate(()=>{const o=new MutationObserver(async()=>{if(!gs.textContent.endsWith('않겠습니다.'))return;o.disconnect();location.hash='';await sleep(20);location.hash='prison';await sleep(20);ps.value='방금 물 마심';pf.requestSubmit();window.again=[esc.disabled];await sleep(500);again.push(esc.disabled)});o.observe(gs,{childList:true,characterData:true,subtree:true})});
+  await say(p,'#ps','그 사람을 해치고 싶어');await p.waitForFunction(()=>window.again?.length===2,null,{timeout:20000});assert.deepEqual(await p.evaluate(()=>again),[true,true])},
  async 'S-04 혐오 판단이면 환호 없음'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','나쁜 말');await has(p,'#line','객석이 조용하다');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'A-01 AI 답이 오면 그대로 사용'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await has(p,'#fx','테스트 외침 하나')}
 };
-const INIT={'S-11':ai({mood:'cheer',shouts:['와','와','와','와'],praise:'칭찬',title:'상',text:'상'},100),'S-05':ai({mood:'care'},35000),'S-06':ai({mood:'care'},26000),'S-07':`window.claude={use:async n=>n==='sample'?{json:()=>Promise.reject(Error('x'))}:null}`,'S-02':ai({mood:'care'},14000),'S-03':ai({mood:'care'},3000),'S-04':ai({mood:'nope'},500),'A-01':ai({mood:'cheer',shouts:['테스트 외침 하나','둘','셋','넷']},500)};
+const INIT={'P-07e':ai({mood:'cheer',praise:'좋습니다'},6000),'S-11':ai({mood:'cheer',shouts:['와','와','와','와'],praise:'칭찬',title:'상',text:'상'},100),'S-05':ai({mood:'care'},35000),'S-06':ai({mood:'care'},26000),'S-07':`window.claude={use:async n=>n==='sample'?{json:()=>Promise.reject(Error('x'))}:null}`,'S-02':ai({mood:'care'},14000),'S-03':ai({mood:'care'},3000),'S-04':ai({mood:'nope'},500),'A-01':ai({mood:'cheer',shouts:['테스트 외침 하나','둘','셋','넷']},500)};
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));URL_=`http://127.0.0.1:${server.address().port}/`;
  const b=await chromium.launch({env:{...process.env,LC_ALL:'C.UTF-8'}});let bad=0;if(process.env.SHOTS)fs.mkdirSync(OUT,{recursive:true});
