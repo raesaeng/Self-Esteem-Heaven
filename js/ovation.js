@@ -8,7 +8,7 @@ const ro=new ResizeObserver(seat);ro.observe(stage);
 const FALL=['그걸 말했다고?!','내 인생이 바뀌었어','엄마 나 이거 직접 봤어','방금 역사였다','표값이 안 아까워','어떻게 그런 생각을','저 소름 돋은 거 보세요','천재다 천재','옆 사람 지금 울어요','한 번만 더 말해줘','눈물이 안 멈춰','이 말 들으려고 태어났나 봐'];
 const BOW=['인사도 예술이다','허리 각도 봤어?','앵콜! 앵콜!','한 번만 더!!','커튼 닫지 마!','저 인사 액자에 걸자','막차 끊겨도 돼','집에 안 갈래'];
 function bubble(t,i){const e=document.createElement('div');e.className='b';e.textContent=t;fx.append(e);const W=fx.clientWidth,H=fx.clientHeight;e.style.left=Math.max(8,Math.min(W-e.offsetWidth-8,(i%2?W*.98-e.offsetWidth:W*.02)+R(0,30)*(i%2?-1:1)))+'px';e.style.top=H*(.46+(i*3%7)*.066)+'px';setTimeout(()=>e.remove(),3500)}
-async function cheer(s,big,id){mode('lit cheer');S.applause(6.5+big,1+big*.08);S.roar(4.6+big,.5+big*.1);confetti(fx,50+big*25);for(let i=0;i<s.length&&id===run;i++){bubble(s[i],i);await sleep(560)}await sleep(1500);if(id===run)mode('lit')}
+async function cheer(s,big,id){mode('lit cheer');S.applause(6.5+big,.85+big*.06);S.roar(.8);for(let i=1;i<=big;i++)S.later(()=>S.roar(.5),i*900);confetti(fx,50+big*25);for(let i=0;i<s.length&&id===run;i++){bubble(s[i],i);await sleep(560)}await sleep(1500);if(id===run)mode('lit')}
 function care(){S.cut();$('bow').hidden=$('ocard').hidden=true;said='';heard=[];actor.classList.remove('walk','talk','off');on=true;fx.textContent='';mode('care');line.className='small';line.textContent=CARE}
 const lock=b=>{busy=b;$('of').querySelectorAll('button').forEach(e=>e.disabled=b)};
 async function act(t){

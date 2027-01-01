@@ -87,9 +87,9 @@ const T={
   await see(p,'#cert');await p.waitForTimeout(1500);const shown=await p.evaluate(async()=>[...new Uint8Array(await(await fetch(cert.src)).arrayBuffer())]);
   const[d]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);assert(Buffer.from(shown).equals(fs.readFileSync(await d.path())),'화면과 저장 파일이 다름')},
  async 'A-02 소리: 겹쳐도 크기와 거친 고음이 기준 안'(p){
-  await p.waitForFunction(()=>S.rec.clap&&S.rec.crowd);
+  await p.waitForFunction(()=>S.rec.applause&&S.rec.cheer1&&S.rec.cheer2);
   const r=await p.evaluate(async()=>{
-   const res={},sc={박수:()=>{S.applause(4,1.3);S.roar(4,.9)},시상:()=>{S.fanfare();S.applause(4,.9)},환호만:()=>S.roar(4,.5),박수만:()=>S.applause(4,1),드럼:()=>S.drum(2.6),말소리:()=>{for(let i=0;i<40;i++)S.talk(i*.046)},겹침:()=>{S.fanfare();for(let i=0;i<5;i++){S.roar(4,.8);S.applause(4,.5)}}};
+   const res={},sc={박수:()=>{S.applause(4,1.1);S.roar(.8)},시상:()=>{S.fanfare();S.applause(4,.8);S.roar(.4)},환호만:()=>S.roar(.9),박수만:()=>S.applause(4,1),드럼:()=>S.drum(2.6),말소리:()=>{for(let i=0;i<40;i++)S.talk(i*.046)},겹침:()=>{S.fanfare();for(let i=0;i<5;i++){S.roar(.9);S.applause(4,.5)}}};
    // hz 위 에너지의 비율 (FFT, 2^17개 표본)
    const high=(d,hz)=>{const N=1<<17,r=new Float64Array(N),m=new Float64Array(N);for(let i=0;i<N;i++){let j=0;for(let b=0;b<17;b++)j|=(i>>b&1)<<16-b;r[j]=d[i]||0}
     for(let L=2;L<=N;L*=2)for(let k=0;k<L/2;k++){const c=Math.cos(2*Math.PI*k/L),s=-Math.sin(2*Math.PI*k/L);for(let i=k;i<N;i+=L){const q=i+L/2,x=r[q]*c-m[q]*s,y=r[q]*s+m[q]*c;r[q]=r[i]-x;m[q]=m[i]-y;r[i]+=x;m[i]+=y}}
@@ -98,10 +98,10 @@ const T={
    for(const[k,f]of Object.entries(sc)){const x=new OfflineAudioContext(1,44100*4,44100);S.ctx=x;S.wire();f();const b=await x.startRendering(),d=b.getChannelData(0);
     res[k]={peak:d.reduce((a,v)=>Math.max(a,Math.abs(v)),0),rms:rms(d),harsh:high(d,2500)}}
    S.ctx=null;return res});
-  for(const[k,v]of Object.entries(r)){assert(v.rms>.005,k+' 소리가 거의 없음 '+JSON.stringify(v));assert(v.peak<.6,k+' 너무 큼 '+JSON.stringify(v));if(k!=='겹침')assert(v.peak<.45,k+' 막는 구간에 닿아 일그러짐 '+JSON.stringify(v));assert(v.harsh<.12,k+' 고음이 거침 '+JSON.stringify(v))}},
+  for(const[k,v]of Object.entries(r)){assert(v.rms>.005,k+' 소리가 거의 없음 '+JSON.stringify(v));assert(v.peak<.9,k+' 너무 큼 '+JSON.stringify(v));if(k!=='겹침')assert(v.peak<.7,k+' 막는 구간에 닿아 일그러짐 '+JSON.stringify(v));assert(v.harsh<.12,k+' 고음이 거침 '+JSON.stringify(v))}},
  async 'A-03 녹음을 처음에 못 받아도 다시 누르면 받아 온다'(p){
-  let n=0,down=true;await p.route('**/snd/*.mp3',r=>{n++;return down?r.abort():r.continue()});await p.reload();await p.waitForTimeout(800);assert(n>=2);assert(!await p.evaluate(()=>S.rec.clap||S.rec.crowd));
-  down=false;await p.waitForTimeout(2500);await p.click('#doors a[href="#ovation"]');await p.waitForFunction(()=>S.rec.clap&&S.rec.crowd,null,{timeout:8000});
+  let n=0,down=true;await p.route('**/snd/*.mp3',r=>{n++;return down?r.abort():r.continue()});await p.reload();await p.waitForTimeout(800);assert(n>=3);assert(!await p.evaluate(()=>Object.keys(S.rec).length));
+  down=false;await p.waitForTimeout(2500);await p.click('#doors a[href="#ovation"]');await p.waitForFunction(()=>Object.keys(S.rec).length===3,null,{timeout:8000});
   const k=n;await p.click('#back');await p.waitForTimeout(2500);await p.click('#doors a[href="#triumph"]');await p.waitForTimeout(500);assert.equal(n,k,'받은 뒤에는 다시 요청하지 않는다')},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');

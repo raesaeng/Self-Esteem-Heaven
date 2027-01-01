@@ -43,9 +43,9 @@ function frame(dt){
  horse(Math.abs(Math.sin(T*3.2))*9);
  clop-=dt;if(clop<0&&dt){clop=.49;S.burst(.04,700,3,.5);S.later(()=>S.burst(.04,560,3,.4),150)}}
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;frame(dt);raf=requestAnimationFrame(loop)}
-async function talk(id){let i=0;await sleep(500);while(id===run){const l=LINES[i%LINES.length];her.textContent=l;if(i%LINES.length===0)S.fanfare();S.roar(5,l.startsWith('와')?.8:.5);S.applause(4.4,l.startsWith('와')?.5:.3);if(l.startsWith('와'))love=1;i++;await sleep(3700)}}
+async function talk(id){let i=0;await sleep(500);while(id===run){const l=LINES[i%LINES.length];her.textContent=l;if(i%LINES.length===0)S.fanfare();S.applause(5,.5,1.3,1.3);if(i%2===0||l.startsWith('와'))S.roar(l.startsWith('와')?.9:.45);if(l.startsWith('와'))love=1;i++;await sleep(3700)}}
 let greeted=-1e4;
-function greet(){S.on();love=Math.min(1.6,love+.8);if(performance.now()-greeted<1500)return;greeted=performance.now();S.roar(3,.5);S.applause(3,.5)} // 연타해도 환호를 겹치지 않는다
+function greet(){S.on();love=Math.min(1.6,love+.8);if(performance.now()-greeted<1500)return;greeted=performance.now();S.roar(.6)} // 연타해도 환호를 겹치지 않는다
 $('tcard').onclick=()=>keepsake('개선장군','아무 일도 이루지 않고 돌아오다',['그래도 돌아오셨다. 그거면 됐다.'],(p,w,h)=>{const s=Math.max(w/cv.width,h/cv.height),W=cv.width*s,H=cv.height*s;p.drawImage(cv,(w-W)/2,(h-H)*.5,W,H)});
 $('wave').onclick=()=>{wave=3;greet();if(still)frame(0)};
 cv.onpointerdown=e=>{greet();for(let i=0;i<14;i++)petals.push({x:e.offsetX+R(-50,50),y:e.offsetY+R(-50,20),v:R(50,170),r:R(5,9),a:R(0,7),c:pick(['#ff9fb2','#fff6df','#c22f3f'])})};

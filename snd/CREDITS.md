@@ -1,9 +1,11 @@
 # 음원 출처
 
-| 파일 | 원본 | 라이선스 |
-| --- | --- | --- |
-| `clap.mp3` | SoundKit by Soundza, [Crowd Clapping Crisp](https://soundza.com/sound/crowd-clapping-crisp) | CC0 1.0 |
-| `crowd.mp3` | SoundKit by Soundza, [Stadium Crowd Applause](https://soundza.com/sound/stadium-crowd-applause) | CC0 1.0 |
+모두 BigSoundBank의 Joseph SARDIN 녹음이며, 각 페이지에 CC0(퍼블릭 도메인)로 표기돼 있다. 2027-01-01에 확인했다.
 
-[SoundKit 저장소](https://github.com/soundza/soundkit)는 두 음원을 CC0, AI 생성 아님(`ai: false`)으로 표기한다. 2027-01-01에 확인했다.
-고음을 줄이고, 낮은 음을 보태고, 음량을 맞추고, 모노로 바꿨다. `clap.mp3`는 녹음에서 박수가 촘촘한 부분을 여러 번 겹쳐 6초로 만들었다.
+| 파일 | 원본 |
+| --- | --- |
+| `applause.mp3` | [Applause: 150 People](https://bigsoundbank.com/applause-150-people-s0019.html) |
+| `cheer1.mp3` | [Applause at a bar concert #1](https://bigsoundbank.com/applause-concert-bar-1-s2479.html) |
+| `cheer2.mp3` | [Applause at a bar concert #5](https://bigsoundbank.com/applause-concert-bar-5-s2483.html) |
+
+필요한 구간만 자르고, 3kHz 부근을 조금 줄이고, 공연장 울림을 옅게 더하고, 음량을 맞췄다.
