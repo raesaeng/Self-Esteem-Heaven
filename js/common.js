@@ -6,11 +6,11 @@ let visit=0; // 방을 옮길 때마다 늘어난다
 const S={mute:false,ep:0,
  later(f,ms){const e=S.ep;setTimeout(()=>e===S.ep&&f(),ms)},
  ctx:null,out:null,VOL:.7,
- // 마지막 단: 귀를 찌르는 고음을 깎고, 겹친 소리를 눌러 주고, 어떤 경우에도 0.6을 넘지 않게 둥글게 막는다
+ // 마지막 단: 귀를 찌르는 고음을 깎고, 겹친 소리를 눌러 주고, 0.45까지는 그대로 두고 그 위만 0.6 안으로 막는다
  wire(){const x=S.ctx,o=x.createGain(),h=x.createBiquadFilter(),l=x.createBiquadFilter(),c=x.createDynamicsCompressor(),g=x.createGain(),w=x.createWaveShaper();
   o.gain.value=S.mute?0:S.VOL;h.type='highshelf';h.frequency.value=2200;h.gain.value=-9;l.type='lowpass';l.frequency.value=6500;l.Q.value=-3;
   c.threshold.value=-20;c.knee.value=16;c.ratio.value=5;c.attack.value=.006;c.release.value=.25;g.gain.value=.55;
-  w.curve=Float32Array.from({length:2049},(_,i)=>{const v=i/1024-1;return .6*Math.tanh(v/.6)});
+  w.curve=Float32Array.from({length:2049},(_,i)=>{const v=i/1024-1;const m=Math.abs(v);return m<.45?v:Math.sign(v)*(.45+.15*Math.tanh((m-.45)/.15))});
   o.connect(h).connect(l).connect(c).connect(g).connect(w).connect(x.destination);S.out=o},
  on(){try{if(!S.ctx){S.ctx=new AudioContext();S.wire()}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
  fade(o,v,s=.03){o.gain.setTargetAtTime(v,S.ctx.currentTime,s)},
@@ -26,15 +26,18 @@ const S={mute:false,ep:0,
  clunk(){S.tone(170,50,.18,.6,'triangle');S.burst(.1,1300,.8,.5)},
  door(){S.tone(90,60,1.5,.3,'sawtooth',0,420)},
  cough(){S.burst(.13,600,1.4,.9);S.later(()=>S.burst(.17,480,1.4,.7),230)},
- applause(sec,dense,vol){S.noise(sec,(d,n,sr)=>{const up=sr*.0015;for(let k=0;k<sec*dense;k++){const p=Math.random(),env=Math.min(1,p*9)*(1-p)**.7,s=p*n|0,l=sr*R(.012,.028)|0,a=env*R(.2,.8);let z=0;const c=R(.18,.42);for(let i=0;i<l&&s+i<n;i++){z+=c*(Math.random()*2-1-z);d[s+i]+=2*z*a*Math.min(1,i/up)*(1-i/l)**2}}},1200,.5,vol*1.15)},
- // 환호: 숨소리 같은 잡음에 목소리를 옅게 섞는다
- roar(sec,vol,whistle=2){const x=S.ctx;if(!x)return;const t=x.currentTime,f=x.createBiquadFilter(),g=x.createGain();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(760,t+.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.45);g.gain.linearRampToValueAtTime(vol*.6,t+sec*.6);g.gain.linearRampToValueAtTime(.0001,t+sec);f.connect(g).connect(S.out);
-  for(let i=0;i<14;i++){const o=x.createOscillator(),b=R(150,430);o.type='triangle';o.frequency.setValueAtTime(b*.8,t);o.frequency.linearRampToValueAtTime(b*1.12,t+R(.4,1));o.frequency.linearRampToValueAtTime(b*.85,t+sec);o.detune.value=R(-40,40);o.connect(f);o.start(t+R(0,.25));o.stop(t+sec)}
-  S.noise(sec,(d,n)=>{for(let i=0;i<n;i++){const p=i/n;d[i]=(Math.random()*2-1)*Math.min(1,p*8)*(1-p)}},700,.8,vol*1.4);
-  for(let i=0;i<whistle;i++)S.tone(R(1100,1300),R(1500,1800),R(.3,.5),.02,'sine',R(.5,sec*.7))},
+ // 실제 녹음(snd/). 짧은 녹음을 겹쳐 이어 길게 튼다. 매번 시작점과 빠르기를 바꿔 반복이 티 나지 않게 한다
+ rec:{},load(){for(const n of ['clap','crowd'])fetch(`snd/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new OfflineAudioContext(1,1,44100).decodeAudioData(b)).then(b=>{S.rec[n]=b}).catch(()=>{})},
+ play(n,sec,vol,up,down,slow=1){const x=S.ctx,b=S.rec[n];if(!x||!b)return;const t=x.currentTime,end=t+sec,all=x.createGain(),X=.7;
+  all.gain.setValueAtTime(0,t);all.gain.linearRampToValueAtTime(vol,t+up);all.gain.setValueAtTime(vol,Math.max(t+up,end-down));all.gain.linearRampToValueAtTime(0,end);all.connect(S.out);
+  for(let a=t,first=true;a<end;first=false){const s=x.createBufferSource(),g=x.createGain(),r=slow*R(.95,1.05),o=first?R(0,.4):R(0,.8),l=(b.duration-o-.05)/r;s.buffer=b;s.playbackRate.value=r;
+   g.gain.setValueAtTime(first?1:0,a);if(!first)g.gain.linearRampToValueAtTime(1,a+X);g.gain.setValueAtTime(1,a+l-X);g.gain.linearRampToValueAtTime(0,a+l);s.connect(g).connect(all);s.start(a,o);s.stop(a+l);a+=l-X}},
+ applause(sec,vol){S.play('clap',sec,vol*.7,.25,sec*.45);S.play('clap',sec,vol*.6,.6,sec*.55,.9)},
+ roar(sec,vol){S.play('crowd',sec,vol,.5,sec*.55,.92)},
  drum(sec){S.noise(sec,(d,n,sr)=>{const g=sr/22|0,up=sr*.002;for(let s=0;s<n;s+=g){let z=0;for(let i=0;i<g&&s+i<n;i++){z+=.16*(Math.random()*2-1-z);d[s+i]=2.4*z*Math.min(1,i/up)*Math.exp(-i/(sr*.016))*(.25+.75*s/n)}}},320,.5,1.3)},
  fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.15,.05,.11][i],'sawtooth',a,1300)))},
  speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;u.pitch=.85;u.volume=.7;speechSynthesis.speak(u)}catch(e){}}};
+S.load();
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';

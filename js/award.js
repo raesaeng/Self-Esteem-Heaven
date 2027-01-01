@@ -36,7 +36,7 @@ JSON만 출력: {"mood":"cheer","title":"...","text":"..."}`,24000,()=>{if(ok())
  if(v.mood==='wait'){host('');aw.className='small';aw.textContent='시상위원회 회의가 길어지고 있어요. 한 번만 더 알려주시겠어요?';return lock(false)}
  if(v?.mood==='nope'){host('');aw.className='small';aw.textContent='시상위원회가 그 일에는 상을 드리지 않기로 했습니다.';return lock(false)}
  const f=pick(FB),q=rule(t),d=new Date(),a={title:str(v?.title,24)||q?.title||f[0],text:str(v?.text,170)||q?.text||`위 사람은 「${t}」 하나로, ${f[1]} 이 상을 드립니다.`,name:nm||'오늘을 산 사람',date:`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
- aw.textContent=a.title;host('in give');S.fanfare();setTimeout(()=>ok()&&S.applause(5,240,1.3),500);await sleep(2300);if(!ok())return;
+ aw.textContent=a.title;host('in give');S.fanfare();setTimeout(()=>ok()&&S.applause(5,.9),500);await sleep(2300);if(!ok())return;
  await show(a);if(!ok())return;host('');hall.className='scene won';confetti($('afx'),70,['#c22f3f','#fff8e6','#2f1a4a','#ff9fb2']);
  store.set(KEY,[...store.get(KEY,[]),a].slice(-30));lock(false)}
 $('ac').onclick=e=>{const b=e.target.closest('button');if(b)give(b.textContent)};
