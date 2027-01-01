@@ -81,6 +81,11 @@ const T={
   await p.goto(URL_+'#award');await p.waitForTimeout(300);await say(p,'#at','그 사람을 해치고 싶어');await has(p,'#aw','드리지 않기로');assert(!await vis(p,'#cert'));assert.equal(await p.evaluate(()=>localStorage['heaven-awards']),undefined);
   await p.goto(URL_+'#prison');await p.waitForTimeout(300);await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,'#ps','그 사람을 해치고 싶어');await has(p,'#gs','칭찬하지 않겠습니다');assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');
   assert.equal(await p.evaluate(()=>spoken.length),0)},
+ async 'P-07d 상장 두 개를 빠르게 눌러도 보이는 상장이 저장됨'(p){
+  await p.evaluate(()=>{localStorage['heaven-awards']=JSON.stringify(['가','나'].map(x=>({title:x+'상',text:x,name:x,date:'오늘'})));let n=0;const f=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...a){const d=n++?0:800;f.call(this,b=>setTimeout(()=>cb(b),d),...a)}});
+  await p.evaluate(()=>{location.hash='award'});await see(p,'#shelf button');await p.evaluate(()=>document.querySelectorAll('#shelf button').forEach(b=>b.click()));
+  await see(p,'#cert');await p.waitForTimeout(1500);const shown=await p.evaluate(async()=>[...new Uint8Array(await(await fetch(cert.src)).arrayBuffer())]);
+  const[d]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);assert(Buffer.from(shown).equals(fs.readFileSync(await d.path())),'화면과 저장 파일이 다름')},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},
@@ -95,7 +100,7 @@ const INIT={'S-11':ai({mood:'cheer',shouts:['와','와','와','와'],praise:'칭
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));URL_=`http://127.0.0.1:${server.address().port}/`;
  const b=await chromium.launch({env:{...process.env,LC_ALL:'C.UTF-8'}});let bad=0;if(process.env.SHOTS)fs.mkdirSync(OUT,{recursive:true});
- await Promise.all(Object.entries(T).map(async([name,f])=>{
+ await Promise.all(Object.entries(T).filter(([n])=>!process.env.ONLY||n.startsWith(process.env.ONLY)).map(async([name,f])=>{
   const id=name.split(' ')[0],c=await b.newContext({viewport:{width:390,height:780},acceptDownloads:true}),p=await c.newPage(),errs=[];let n=0;
   p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(spy);if(INIT[id])await p.addInitScript(INIT[id]);
   const shot=async()=>{if(process.env.SHOTS)await p.screenshot({path:path.join(OUT,`${id}-${++n}.png`)})};
