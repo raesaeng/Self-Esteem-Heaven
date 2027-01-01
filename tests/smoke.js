@@ -109,6 +109,9 @@ const T={
  async 'P-03c 낭독 중 나가면 대기가 끝나고, 소리를 끄면 기다리지 않음'(p){
   await p.evaluate(()=>{speechSynthesis.speak=u=>setTimeout(()=>u.onstart?.(),50);S.mute=false});
   const r=await p.evaluate(async()=>{const t=performance.now(),q=S.speak('긴 말');setTimeout(()=>S.cut(),400);await q;const a=performance.now()-t;S.mute=true;const u=performance.now();await S.speak('긴 말');return[a,performance.now()-u]});assert(r[0]<1000&&r[1]<100,JSON.stringify(r))},
+ async 'P-04b 시상식: 팡파르가 먼저, 박수와 환호는 조금 뒤'(p){
+  await p.evaluate(()=>{window.at={};for(const k of ['fanfare','applause','roar']){const f=S[k];S[k]=(...a)=>{at[k]??=performance.now();return f.apply(S,a)}}location.hash='award'});await p.waitForTimeout(300);await say(p,'#at','이불 정리했다');await see(p,'#cert');
+  const a=await p.evaluate(()=>at);assert(a.applause-a.fanfare>=450&&a.roar-a.fanfare>=450,JSON.stringify(a))},
  async 'P-07b 발언 중 나갔다 같은 방에 재진입'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await p.waitForTimeout(3000);await p.click('#back');await p.waitForTimeout(100);await p.click('#doors a[href="#ovation"]');
   await p.waitForTimeout(9000);assert.equal(await text(p,'#line'),'아무 말이나 하세요');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},
