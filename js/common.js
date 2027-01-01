@@ -2,17 +2,20 @@
 const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuffle=a=>[...a].sort(()=>Math.random()-.5);
 const rooms={},still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={mute:false,ctx:null,out:null,
+let visit=0; // 방을 옮길 때마다 늘어난다
+const S={mute:false,ep:0,
+ later(f,ms){const e=S.ep;setTimeout(()=>e===S.ep&&f(),ms)},
+ ctx:null,out:null,
  on(){try{if(!S.ctx){S.ctx=new AudioContext();S.out=S.ctx.createGain();S.out.gain.value=S.mute?0:.8;S.out.connect(S.ctx.createDynamicsCompressor()).connect(S.ctx.destination)}S.ctx.resume().catch(()=>{})}catch(e){S.ctx=null}},
  // 방을 나가면 울리던 소리를 끊는다
- cut(){try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;S.out.disconnect();S.out=S.ctx.createGain();S.out.gain.value=S.mute?0:.8;S.out.connect(S.ctx.createDynamicsCompressor()).connect(S.ctx.destination)},
+ cut(){S.ep++;try{speechSynthesis.cancel()}catch(e){}if(!S.ctx)return;S.out.disconnect();S.out=S.ctx.createGain();S.out.gain.value=S.mute?0:.8;S.out.connect(S.ctx.createDynamicsCompressor()).connect(S.ctx.destination)},
  ready(){return S.ctx&&S.ctx.state==='running'||S.ctx},
  noise(sec,fill,freq,q,vol){const x=S.ctx;if(!x)return;const n=x.sampleRate*sec|0,b=x.createBuffer(1,n,x.sampleRate);fill(b.getChannelData(0),n,x.sampleRate);const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;s.connect(f).connect(g).connect(S.out);s.start()},
  burst(sec,f,q,v){S.noise(sec,(d,n)=>{for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3},f,q,v)},
  tone(f1,f2,sec,vol,type='sine',at=0){const x=S.ctx;if(!x)return;const t=x.currentTime+at,o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+sec);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+sec);o.connect(g).connect(S.out);o.start(t);o.stop(t+sec+.05)},
  foot(){S.tone(120,45,.13,.8);S.burst(.05,1800,1,.5)},
  clunk(){S.tone(190,50,.16,1,'square');S.burst(.12,2600,.8,1.4)},
- cough(){S.burst(.13,700,1.4,1.1);setTimeout(()=>S.burst(.17,560,1.4,.9),230)},
+ cough(){S.burst(.13,700,1.4,1.1);S.later(()=>S.burst(.17,560,1.4,.9),230)},
  applause(sec,dense,vol){S.noise(sec,(d,n,sr)=>{for(let k=0;k<sec*dense;k++){const p=Math.random(),env=Math.min(1,p*14)*(1-p)**.7,s=p*n|0,l=sr*R(.006,.016)|0,a=env*R(.25,1);for(let i=0;i<l&&s+i<n;i++)d[s+i]+=(Math.random()*2-1)*a*(1-i/l)**2}},1500,.45,vol)},
  roar(sec,vol,whistle=4){const x=S.ctx;if(!x)return;const t=x.currentTime,f=x.createBiquadFilter(),g=x.createGain();f.type='bandpass';f.Q.value=1.3;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1150,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.3);g.gain.linearRampToValueAtTime(vol*.6,t+sec*.6);g.gain.linearRampToValueAtTime(.0001,t+sec);f.connect(g).connect(S.out);
   for(let i=0;i<20;i++){const o=x.createOscillator(),b=R(150,520);o.type='sawtooth';o.frequency.setValueAtTime(b*.75,t);o.frequency.linearRampToValueAtTime(b*1.12,t+R(.3,.9));o.frequency.linearRampToValueAtTime(b*.8,t+sec);o.detune.value=R(-40,40);o.connect(f);o.start(t+R(0,.25));o.stop(t+sec)}
@@ -21,16 +24,16 @@ const S={mute:false,ctx:null,out:null,
  fanfare(){[[523,0,.16],[523,.18,.16],[523,.36,.16],[698,.54,.5],[659,1.06,.2],[698,1.28,.2],[880,1.5,1]].forEach(([f,a,l])=>[1,1.5,.5].forEach((m,i)=>S.tone(f*m,f*m,l,[.13,.05,.08][i],'sawtooth',a)))},
  speak(t){try{if(S.mute||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;u.pitch=.6;speechSynthesis.speak(u)}catch(e){}}};
 const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
-const HARD=/죽고\s*싶|죽을래|죽어\s*버리|자살|자해|살기\s*싫|살고\s*싶지\s*않|사라지고\s*싶|뛰어내리|유서|목숨|죽었으면\s*좋|없어지고\s*싶|그만\s*살/;
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';
-// v: 답(없으면 null). onCare: 늦게 온 답이 care일 때
+// 항상 {mood,...}를 준다. AI가 없으면 로컬 판단, AI가 실패하거나 늦으면 로컬 판단 + unsure.
+// onCare: 그 뒤에 늦게 온 답이 care일 때
 async function ask(said,prompt,wait,onCare){
- if(HARD.test(said))return{mood:'care'};
+ const mine=judge(said);if(mine==='hard')return{mood:'care'};
  let late=false;
- const p=(async()=>{const s=await samP;if(!s)return null;const v=await s.json(prompt+'\n'+MOOD,{modelTier:'default',cache:false});return v&&typeof v==='object'?v:null})().catch(()=>null);
+ const p=(async()=>{const s=await samP;if(!s)return{mood:mine};const v=await s.json(prompt+'\n'+MOOD,{modelTier:'default',cache:false});return['cheer','care','nope'].includes(v?.mood)?v:null})().catch(()=>null);
  p.then(v=>{if(late&&v?.mood==='care')onCare?.()});
- const v=await Promise.race([p,sleep(wait).then(()=>null)]);late=!v;return v}
+ const v=await Promise.race([p,sleep(wait).then(()=>null)]);late=!v;return v||{mood:mine,unsure:true}}
 // 이미지 저장: claude.ai에선 downloads, 따로 배포하면 일반 다운로드, 둘 다 안 되면 길게 누르기
 let dl=null;(async()=>{try{dl=await window.claude?.use?.('downloads')||null}catch(e){}})();
 const canSave=()=>!!dl||!window.claude;
@@ -42,14 +45,14 @@ function wrap(g,t,w){const out=[];let l='';for(const word of t.split(' ')){let x
 const svgImg=async(el,w,h)=>{const c=el.cloneNode(true);c.setAttribute('width',w);c.setAttribute('height',h);const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(c));await i.decode();return i};
 let shot=null,shotUrl='';
 async function keepsake(room,title,lines,paint){
- const here=location.hash;await fonts(room+title+lines.join('')+'자존감 천국');
+ const here=visit;await fonts(room+title+lines.join('')+'자존감 천국');
  const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');
  g.fillStyle='#fff8e6';g.fillRect(0,0,900,1200);g.save();g.beginPath();g.rect(36,36,828,664);g.clip();g.translate(36,36);await paint(g,828,664);g.restore();
  g.textAlign='center';g.fillStyle='#b3202f';let fs=64,T;do{g.font=`${fs}px ${BIG}`;T=wrap(g,title,800);fs-=6}while(T.length>2&&fs>34);
  let y=790;T.slice(0,3).forEach(l=>{g.fillText(l,450,y);y+=fs+16});
  g.fillStyle='#3d1029';g.font=`600 31px ${TXT}`;y+=8;for(const t of lines){const L=wrap(g,t,780);if(y+L.length*43>1115)break;L.forEach(l=>{g.fillText(l,450,y);y+=43});y+=12}
  g.font=`30px ${BIG}`;g.fillStyle='#d98a1f';g.fillText('자존감 천국 · '+room,450,1160);
- const b=await new Promise(r=>c.toBlob(r,'image/png'));if(location.hash!==here)return;
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));if(visit!==here)return;
  shot={b,n:`자존감천국_${room.replace(/ /g,'')}.png`};if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(b);
  $('pimg').src=shotUrl;$('pimg').alt=`기념 카드. ${title}. ${lines.join(' ')}`;$('psave').hidden=!canSave();$('psave').textContent='카드 저장';$('phint').textContent=canSave()?'':'카드를 길게 누르면 저장할 수 있어요';if(!$('photo').open)$('photo').showModal()}
 $('pclose').onclick=()=>$('photo').close();

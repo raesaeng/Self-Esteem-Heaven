@@ -14,7 +14,7 @@ npm start
 http://localhost:8000 에서 엽니다. 테스트는 처음 한 번만 브라우저를 설치합니다.
 
 ```bash
-npm install && npx playwright install chromium
+npm ci && npx playwright install chromium
 ```
 
 ```bash
@@ -26,7 +26,8 @@ npm test
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 홈과 네 방의 화면, 스타일 |
-| `js/common.js` | 소리, AI 호출, 위기 표현 처리, 기념 카드 |
+| `js/common.js` | 소리, AI 호출, 기념 카드 |
+| `js/safety.js` | 위기·사별·위협 표현의 로컬 판단 |
 | `js/rules.js` | AI가 없을 때 쓰는 입력별 칭찬·상·외침 |
 | `js/prison.js` `ovation.js` `award.js` `triumph.js` | 네 체험 |
 | `js/main.js` | 화면 이동, 소리 버튼 |

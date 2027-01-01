@@ -1,9 +1,10 @@
 {
   "name": "self-esteem-heaven",
   "private": true,
+  "engines": { "node": ">=20" },
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "test": "node tests/smoke.js"
+    "test": "node tests/rules.js && node tests/smoke.js"
   },
   "devDependencies": { "playwright": "^1.50.0" }
 }

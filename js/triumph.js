@@ -41,7 +41,7 @@ function frame(dt){
  const want=60+love*120;while(petals.length<want)petals.push({x:R(0,W),y:R(-H,0),v:R(60,150),r:R(4,8),a:R(0,7),c:pick(['#ff9fb2','#fff6df','#c22f3f','#f6c044'])});
  petals=petals.filter(p=>{p.y+=p.v*dt;p.a+=dt*3;g.fillStyle=p.c;g.beginPath();g.ellipse(p.x+Math.sin(p.a)*18,p.y,p.r,p.r*Math.abs(Math.cos(p.a))+1,p.a,0,7);g.fill();if(p.y>H+10){if(petals.length>want+4)return false;p.y=-10;p.x=R(0,W)}return true});
  horse(Math.abs(Math.sin(T*3.2))*9);
- clop-=dt;if(clop<0&&dt){clop=.49;S.burst(.04,900,3,.8);setTimeout(()=>S.burst(.04,700,3,.6),150)}}
+ clop-=dt;if(clop<0&&dt){clop=.49;S.burst(.04,900,3,.8);S.later(()=>S.burst(.04,700,3,.6),150)}}
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;frame(dt);raf=requestAnimationFrame(loop)}
 async function talk(id){let i=0;await sleep(500);while(id===run){const l=LINES[i%LINES.length];her.textContent=l;if(i%LINES.length===0)S.fanfare();S.roar(4.4,l.startsWith('와')?.16:.08,l.startsWith('와')?5:1);S.applause(4.4,l.startsWith('와')?260:120,1);if(l.startsWith('와'))love=1;i++;await sleep(3700)}}
 function greet(){S.on();love=Math.min(1.6,love+.8);S.roar(3,.16,3);S.applause(3,240,1.2)}

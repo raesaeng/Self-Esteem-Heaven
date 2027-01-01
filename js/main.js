@@ -1,7 +1,7 @@
 // 방 이동
 {
 let cur=null;
-function go(){const k=location.hash.slice(1),r=Object.hasOwn(rooms,k)?k:null;if(r===cur&&cur!==null)return;if($('photo').open)$('photo').close();if(cur){rooms[cur].leave();S.cut();$('r-'+cur).hidden=true}cur=r;$('hub').hidden=!!r;$('bar').hidden=!r;if(r){$('rn').textContent=rooms[r].name;$('r-'+r).hidden=false;rooms[r].enter()}}
+function go(){const k=location.hash.slice(1),r=Object.hasOwn(rooms,k)?k:null;if(r===cur&&cur!==null)return;visit++;if($('photo').open)$('photo').close();if(cur){rooms[cur].leave();S.cut();$('r-'+cur).hidden=true}cur=r;$('hub').hidden=!!r;$('bar').hidden=!r;if(r){$('rn').textContent=rooms[r].name;$('r-'+r).hidden=false;rooms[r].enter()}}
 addEventListener('hashchange',go);
 addEventListener('pointerdown',()=>S.on(),true);addEventListener('click',()=>S.on(),true);
 $('back').onclick=()=>{location.hash='';go()};
