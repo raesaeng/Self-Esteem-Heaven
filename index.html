@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>자존감 천국</title>
-<meta name="claude:search" content="자존감 천국: 오늘 느끼고 싶은 기분을 골라 네 개의 문 중 하나로 들어가는 체험형 페이지. 칭찬감옥에선 교도관이 무슨 말이든 칭찬하고, 기립박수에선 관객이 열광하고, 나만의 시상식에선 사소한 일에 상장을 받고, 개선장군에선 아무것도 안 해도 행진 환영을 받는다. 결과는 기념 카드 이미지로 남길 수 있다. 노을빛 구름 위에 문들이 서 있다. Self-esteem playground, praise rooms.">
+<meta name="claude:search" content="자존감 천국: 오늘 느끼고 싶은 기분을 골라 네 개의 문 중 하나로 들어가는 체험형 페이지. 칭찬감옥에선 자신에 대해 좋은 말을 해야 풀려나고, 기립박수에선 관객이 열광하고, 나만의 시상식에선 사소한 일에 상장을 받고, 개선장군에선 아무것도 안 해도 행진 환영을 받는다. 결과는 기념 카드 이미지로 남길 수 있다. 노을빛 구름 위에 문들이 서 있다. Self-esteem playground, praise rooms.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
@@ -77,13 +77,13 @@ button:disabled{opacity:.45;cursor:default}
 #term{position:absolute;right:14px;bottom:8px;z-index:4;font:19px var(--big);background:#241823;padding:4px 10px;border-radius:4px}
 #freed{position:absolute;inset:0;z-index:7;background:#fbd68c;color:#2b1e2b;overflow:auto;padding:70px 20px 30px}
 #freed>*{max-width:560px;margin-inline:auto}#freed h3{font:40px/1.1 var(--big);font-weight:400;margin-block:0 8px}#freed ul{list-style:none;padding:0}#freed li{background:#fff8e6;padding:12px 14px;margin-bottom:8px;font-weight:600}
-#freed button{background:#2b1e2b;color:#fff1cf}
+#fkey{font:28px/1.25 var(--big);color:#b3202e;word-break:keep-all;overflow-wrap:anywhere}#freed button{background:#2b1e2b;color:#fff1cf}
 </style>
 <section class="room" id="r-prison" hidden><div class="scene" id="cell">
 <div id="guard"><svg viewBox="0 0 400 400" aria-hidden="true"><path d="M10 420q4-110 120-124h140q116 14 120 124z" fill="#4b3a78"/><path d="M130 296l70 60 70-60-20-16h-100z" fill="#e9e0f5"/><path d="M188 330h24l10 80h-44z" fill="#2b1e2b"/><path d="M296 340l9 17 19 3-14 13 4 19-18-9-17 9 3-19-14-13 19-3z" fill="#f6c044"/><path d="M160 240h80v56q-40 26-80 0z" fill="#d1946a"/><ellipse cx="96" cy="180" rx="18" ry="26" fill="#e0a57c"/><ellipse cx="304" cy="180" rx="18" ry="26" fill="#d1946a"/><path d="M96 150q0-80 104-80t104 80v40q-4 92-104 96-100-4-104-96z" fill="#efb88f"/><path d="M96 150q0-50 40-68-20 60-8 120 10 50 40 78-68-16-72-90z" fill="#f8cca8"/><g id="ge"><ellipse cx="158" cy="176" rx="19" ry="23" fill="#fff"/><ellipse cx="242" cy="176" rx="19" ry="23" fill="#fff"/><circle cx="160" cy="179" r="14" fill="#2b1e2b"/><circle cx="240" cy="179" r="14" fill="#2b1e2b"/><circle cx="165" cy="172" r="5.5" fill="#fff"/><circle cx="245" cy="172" r="5.5" fill="#fff"/><circle cx="154" cy="186" r="3" fill="#fff"/><circle cx="234" cy="186" r="3" fill="#fff"/></g><path d="M136 146q20-16 42-4M264 146q-20-16-42-4" stroke="#4a2a1c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M200 184q-16 26-2 30h12" fill="none" stroke="#c07f55" stroke-width="5" stroke-linecap="round"/><ellipse cx="128" cy="214" rx="19" ry="11" fill="#ee8f7c" opacity=".7"/><ellipse cx="272" cy="214" rx="19" ry="11" fill="#ee8f7c" opacity=".7"/><path id="gm" d="M174 243q26 18 52 0-4 20-26 20t-26-20z" fill="#8a2c30"/><path d="M200 222q-16-8-36 6-8 6-20 4 12 18 56 8 44 10 56-8-12 2-20-4-20-14-36-6z" fill="#4a2a1c"/><path d="M84 128q10-86 116-86t116 86q-116-34-232 0z" fill="#5b4791"/><path d="M84 128q116-36 232 0l-10 22q-106-28-212 0z" fill="#2b1e2b"/><path d="M200 60l8 15 17 3-12 12 3 17-16-8-16 8 3-17-12-12 17-3z" fill="#f6c044"/></svg></div>
 <div id="bars"></div><div id="slips" aria-hidden="true"></div><div id="term">형량 0년</div><p id="gs" aria-live="polite" style="margin-block:0"></p>
-<div id="freed" hidden><h3>석방</h3><p>받은 칭찬은 전부 가지고 나가셔도 됩니다.</p><ul id="fl"></ul><button type="button" id="again">다시 수감되기</button> <button type="button" id="pcard">칭찬 카드 받기</button></div></div>
-<form id="pf"><div class="row chips" id="pc"><button type="button">방금 물 마심</button><button type="button">할 말이 없음</button><button type="button" class="hot" id="esc">나갈래요</button></div><div class="row"><input id="ps" maxlength="80" autocomplete="off" aria-label="교도관에게 할 말" placeholder="무슨 말이든 해보세요"><button class="go1">말하기</button></div></form></section>
+<div id="freed" hidden><h3>석방</h3><p>이 말로 문이 열렸습니다.</p><p id="fkey"></p><p id="fnote"></p><ul id="fl"></ul><button type="button" id="again">다시 수감되기</button> <button type="button" id="pcard">칭찬 카드 받기</button></div></div>
+<form id="pf"><div class="row chips" id="pc"><button type="button" data-fill="나는 은근히 ">나는 은근히…</button><button type="button" data-fill="그래도 나는 ">그래도 나는…</button><button type="button" class="hot" id="esc">못 하겠어요</button></div><div class="row"><input id="ps" maxlength="80" autocomplete="off" aria-label="교도관에게 할 말" placeholder="나는 어떤 사람인가요?"><button class="go1">말하기</button></div></form></section>
 
 <style>
 #r-ovation{background:#150407}
@@ -135,6 +135,6 @@ button:disabled{opacity:.45;cursor:default}
 
 <dialog id="photo" aria-label="기념 카드"><img id="pimg" alt=""><p id="phint" role="status"></p><div><button type="button" id="psave">카드 저장</button><button type="button" id="pclose">닫기</button></div></dialog>
 
-<script src="js/common.js"></script><script src="js/safety.js"></script><script src="js/rules.js"></script><script src="js/prison.js"></script><script src="js/ovation.js"></script><script src="js/award.js"></script><script src="js/triumph.js"></script><script src="js/main.js"></script>
+<script src="js/common.js"></script><script src="js/safety.js"></script><script src="js/rules.js"></script><script src="js/selftalk.js"></script><script src="js/prison.js"></script><script src="js/ovation.js"></script><script src="js/award.js"></script><script src="js/triumph.js"></script><script src="js/main.js"></script>
 </body>
 </html>

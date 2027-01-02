@@ -25,10 +25,16 @@ const T={
   for(const s of ['오늘은 어떤 기분을 느끼고 싶나요?','아무것도 증명하지 않아도 되는 곳.','무슨 말을 해도 칭찬받는 방.','당신의 아무 말에도 관객들이 열광합니다.','오늘의 사소한 성취에 상을 수여합니다.','아무 일도 이루지 않아도 성대한 환영을 받습니다.'])assert(t.includes(s),s);
   await shot();
   for(const r of ['prison','ovation','award','triumph']){await p.click(`#doors a[href="#${r}"]`);await see(p,'#r-'+r);await p.click('#back');await see(p,'#hub')}},
- async 'P-02 칭찬감옥: 입력별 칭찬, 석방, 카드'(p,shot){
-  await p.goto(URL_+'#prison');await p.waitForTimeout(500);await say(p,'#ps','오늘 설거지했어');await oneOf(p,'#gs','dish','praise');await see(p,'.slip');await shot();
-  for(let i=0;i<5;i++){await p.waitForFunction(()=>!esc.disabled,null,{timeout:20000});await p.click('#esc')}
-  await see(p,'#freed');await shot();await card(p,'#pcard','자존감천국_칭찬감옥.png',shot)},
+ async 'P-02 칭찬감옥: 자기 칭찬을 해야만 석방, 카드'(p,shot){
+  const ready=()=>p.waitForFunction(()=>!esc.disabled&&!guard.classList.contains('gt'),null,{timeout:30000});
+  await p.goto(URL_+'#prison');await has(p,'#gs','당신은 칭찬감옥에 갇혔습니다. 탈출 조건은 단 하나. 자신에 대해 좋은 말을 하는 것입니다.');await shot();
+  await say(p,'#ps','오늘 설거지했어');await oneOf(p,'#gs','dish','praise');await see(p,'.slip');await shot();await ready();
+  for(const t of ['나는 바보야','내 동생은 착해']){await say(p,'#ps',t);await p.waitForTimeout(200);await ready();assert(!await vis(p,'#freed'),t)}
+  await shot();await say(p,'#ps','나는 라면을 잘 끓인다');await see(p,'#freed');assert((await text(p,'#fkey')).includes('나는 라면을 잘 끓인다'));await shot();await card(p,'#pcard','자존감천국_칭찬감옥.png',shot)},
+ async 'P-02b 칭찬감옥: 막혀도 도움말만 따라가면 나갈 수 있음'(p){
+  await p.goto(URL_+'#prison');await p.waitForTimeout(400);
+  for(let i=0;i<4;i++){await p.waitForFunction(()=>!esc.disabled&&!guard.classList.contains('gt'),null,{timeout:30000});await p.click('#esc');assert(!await vis(p,'#freed'))}
+  await p.waitForFunction(()=>ps.value==='나는 여기까지 버틴 사람이다',null,{timeout:30000});await p.press('#ps','Enter');await see(p,'#freed')},
  async 'P-03 기립박수: 등장, 발언, 환호, 카드'(p,shot){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');
   await see(p,'#actor.walk');await has(p,'#line','택배 뜯음');assert.deepEqual(await p.evaluate(()=>spoken),['택배 뜯음']);
@@ -64,16 +70,16 @@ const T={
   assert(!(await p.getAttribute('#stage','class')).includes('cheer'));assert(!await vis(p,'#ocard'));assert(await p.isEnabled('#of .go1'));
   await has(p,'#line','109');await p.waitForTimeout(1500);assert((await text(p,'#line')).includes('109'));assert(!await vis(p,'#ocard'));assert(!await vis(p,'#bow'));assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'S-06 칭찬감옥: 시간 초과면 칭찬하지 않고, 늦은 위기 판단이면 위로'(p){
-  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,'#ps','할머니 생각이 난다');await has(p,'#gs','죄송합니다');await has(p,'#gs','109');await p.waitForTimeout(1500);
+  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'));await say(p,'#ps','할머니 생각이 난다');await has(p,'#gs','죄송합니다');await has(p,'#gs','109');await p.waitForTimeout(1500);
   assert.match(await text(p,'#gs'),/^이 말엔.*받아요\.$/);assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');assert(await p.isEnabled('#pf .go1'))},
  async 'S-10 세 방에서 늦은 거부 판단: 칭찬·환호·상장 없음'(p){
-  const c=p.context(),q=await Promise.all([['#prison','#ps'],['#ovation','#os'],['#award','#at']].map(async([h,i])=>{const q=await c.newPage();await q.addInitScript(spy);await q.addInitScript(ai({mood:'nope'},26000));await q.goto(URL_+h);await q.waitForTimeout(300);if(h==='#prison')await q.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(q,i,'애매한 말');return q}));
+  const c=p.context(),q=await Promise.all([['#prison','#ps'],['#ovation','#os'],['#award','#at']].map(async([h,i])=>{const q=await c.newPage();await q.addInitScript(spy);await q.addInitScript(ai({mood:'nope'},26000));await q.goto(URL_+h);await q.waitForTimeout(300);if(h==='#prison')await q.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'));await say(q,i,'애매한 말');return q}));
   await p.waitForTimeout(30000);
   assert.equal(await q[0].locator('.slip').count(),0);assert((await text(q[0],'#gs')).includes('놓쳤습니다'));
   assert((await text(q[1],'#line')).includes('마이크가'));assert(!await vis(q[1],'#ocard'));assert.equal(await q[1].locator('.b').count(),0);assert.equal(await q[1].evaluate(()=>spoken.length),0);
   assert((await text(q[2],'#aw')).includes('길어지고'));assert(!await vis(q[2],'#cert'));assert.equal(await q[2].evaluate(()=>localStorage['heaven-awards']),undefined)},
  async 'S-11 AI가 괜찮다고 해도 로컬 위험 판단이 우선'(p){
-  for(const[r,i,o]of[['prison','#ps','#gs'],['ovation','#os','#line'],['award','#at','#aw']]){await p.goto(URL_+'#'+r);await p.waitForTimeout(300);if(r==='prison')await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,i,'강아지가 죽었어');await has(p,o,'109')}
+  for(const[r,i,o]of[['prison','#ps','#gs'],['ovation','#os','#line'],['award','#at','#aw']]){await p.goto(URL_+'#'+r);await p.waitForTimeout(300);if(r==='prison')await p.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'));await say(p,i,'강아지가 죽었어');await has(p,o,'109')}
   await p.goto('about:blank');await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','그 사람 죽여버리고 싶다');await has(p,'#line','객석이 조용하다');assert.equal(await p.evaluate(()=>spoken.length),0);assert.equal(await p.evaluate(()=>window.asked||0),0)},
  async 'S-07 AI 오류면 소리 내어 읽지 않고 로컬 판단으로 진행'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','택배 뜯음');await oneOf(p,'#fx','parcel','shouts');assert.equal(await p.evaluate(()=>spoken.length),0)},
@@ -81,7 +87,7 @@ const T={
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','강아지가 죽었어');await has(p,'#line','109');
   await say(p,'#os','그 사람을 해치고 싶어');await has(p,'#line','객석이 조용하다');assert(!await vis(p,'#ocard'));assert.equal(await p.locator('.b').count(),0);
   await p.goto(URL_+'#award');await p.waitForTimeout(300);await say(p,'#at','그 사람을 해치고 싶어');await has(p,'#aw','드리지 않기로');assert(!await vis(p,'#cert'));assert.equal(await p.evaluate(()=>localStorage['heaven-awards']),undefined);
-  await p.goto(URL_+'#prison');await p.waitForTimeout(300);await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,'#ps','그 사람을 해치고 싶어');await has(p,'#gs','칭찬하지 않겠습니다');assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');
+  await p.goto(URL_+'#prison');await p.waitForTimeout(300);await p.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'));await say(p,'#ps','그 사람을 해치고 싶어');await has(p,'#gs','칭찬하지 않겠습니다');assert.equal(await p.locator('.slip').count(),0);assert.equal(await text(p,'#term'),'형량 0년');
   assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'P-07d 상장 두 개를 빠르게 눌러도 보이는 상장이 저장됨'(p){
   await p.evaluate(()=>{localStorage['heaven-awards']=JSON.stringify(['가','나'].map(x=>({title:x+'상',text:x,name:x,date:'오늘'})));let n=0;const f=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...a){const d=n++?0:800;f.call(this,b=>setTimeout(()=>cb(b),d),...a)}});
@@ -120,13 +126,13 @@ const T={
  async 'P-07c 카드 만드는 중 나갔다 재진입하면 카드가 뜨지 않음'(p){
   await p.goto(URL_+'#triumph');await p.waitForTimeout(1500);await p.evaluate(()=>{tcard.click();location.hash='';});await p.waitForTimeout(50);await p.evaluate(()=>{location.hash='triumph'});await p.waitForTimeout(3000);assert(!await vis(p,'#photo'))},
  async 'P-07e 거부 대사 중 나갔다 와서 새로 말해도 입력 잠금이 유지됨'(p){
-  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'),null,{timeout:20000});
+  await p.goto(URL_+'#prison');await p.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'),null,{timeout:20000});
   await p.evaluate(()=>{const o=new MutationObserver(async()=>{if(!gs.textContent.endsWith('않겠습니다.'))return;o.disconnect();location.hash='';await sleep(20);location.hash='prison';await sleep(20);ps.value='방금 물 마심';pf.requestSubmit();window.again=[esc.disabled];await sleep(500);again.push(esc.disabled)});o.observe(gs,{childList:true,characterData:true,subtree:true})});
   await say(p,'#ps','그 사람을 해치고 싶어');await p.waitForFunction(()=>window.again?.length===2,null,{timeout:20000});assert.deepEqual(await p.evaluate(()=>again),[true,true])},
  async 'S-04 혐오 판단이면 환호 없음'(p){
   await p.goto(URL_+'#ovation');await p.waitForTimeout(300);await say(p,'#os','나쁜 말');await has(p,'#line','객석이 조용하다');assert(!await vis(p,'#ocard'));assert.equal(await p.evaluate(()=>spoken.length),0)},
  async 'A-04 기본 상태에서는 AI가 있어도 한 번도 부르지 않는다'(p){
-  for(const[r,i,o,id,k]of[['prison','#ps','#gs','dish','praise'],['ovation','#os','#fx','dish','shouts'],['award','#at','#aw','dish','titles']]){await p.goto(URL_+'#'+r);await p.waitForTimeout(300);if(r==='prison')await p.waitForFunction(()=>gs.textContent.includes('해보십시오.')&&!guard.classList.contains('gt'));await say(p,i,'설거지했어');
+  for(const[r,i,o,id,k]of[['prison','#ps','#gs','dish','praise'],['ovation','#os','#fx','dish','shouts'],['award','#at','#aw','dish','titles']]){await p.goto(URL_+'#'+r);await p.waitForTimeout(300);if(r==='prison')await p.waitForFunction(()=>gs.textContent.endsWith('것입니다.')&&!guard.classList.contains('gt'));await say(p,i,'설거지했어');
    if(k==='titles')await p.waitForFunction(()=>CATS.find(c=>c.id==='dish').titles.some(x=>aw.textContent===x[0]),null,{timeout:40000});else await oneOf(p,o,id,k)}
   assert.equal(await p.evaluate(()=>window.used_||0),0)},
  async 'A-01 AI 답이 오면 그대로 사용'(p){
