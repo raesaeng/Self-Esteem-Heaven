@@ -8,7 +8,7 @@ const ro=new ResizeObserver(seat);ro.observe(stage);
 const FALL=['그걸 말했다고?!','내 인생이 바뀌었어','엄마 나 이거 직접 봤어','방금 역사였다','표값이 안 아까워','어떻게 그런 생각을','저 소름 돋은 거 보세요','천재다 천재','옆 사람 지금 울어요','한 번만 더 말해줘','눈물이 안 멈춰','이 말 들으려고 태어났나 봐'];
 const BOW=['인사도 예술이다','허리 각도 봤어?','앵콜! 앵콜!','한 번만 더!!','커튼 닫지 마!','저 인사 액자에 걸자','막차 끊겨도 돼','집에 안 갈래'];
 function bubble(t,i){const e=document.createElement('div');e.className='b';e.textContent=t;fx.append(e);const W=fx.clientWidth,H=fx.clientHeight;e.style.left=Math.max(8,Math.min(W-e.offsetWidth-8,(i%2?W*.98-e.offsetWidth:W*.02)+R(0,30)*(i%2?-1:1)))+'px';e.style.top=H*(.46+(i*3%7)*.066)+'px';setTimeout(()=>e.remove(),3500)}
-async function cheer(s,big,id){mode('lit cheer');S.applause(6.5+big,.85+big*.06);S.roar(.8);for(let i=1;i<=big;i++)S.later(()=>S.roar(.5),i*900);confetti(fx,50+big*25);for(let i=0;i<s.length&&id===run;i++){bubble(s[i],i);await sleep(560)}await sleep(1500);if(id===run)mode('lit')}
+async function cheer(s,big,id){mode('lit cheer');S.applause(6.5+big,.85+big*.06);S.roar(.8);for(let i=1;i<=big;i++)S.later(()=>S.roar(.5),i*900);confetti(fx,50+big*25,undefined,true);for(let i=0;i<s.length&&id===run;i++){bubble(s[i],i);await sleep(560)}await sleep(1500);if(id===run)mode('lit')}
 function care(){S.cut();$('bow').hidden=$('ocard').hidden=true;said='';heard=[];actor.classList.remove('walk','talk','off');on=true;fx.textContent='';mode('care');line.className='small';line.textContent=CARE}
 const lock=b=>{busy=b;$('of').querySelectorAll('button').forEach(e=>e.disabled=b)};
 async function act(t){
@@ -30,7 +30,7 @@ JSON만 출력: {"mood":"cheer","shouts":["..."]}`,24000,()=>halt());
  const voice=v.unsure?null:S.speak(t);actor.classList.add('talk');for(const ch of t){line.textContent+=ch;await sleep(105);if(!ok())return}
  await voice;if(!ok())return;await sleep(350);actor.classList.remove('talk');const q=sleep(2300);setTimeout(()=>ok()&&S.cough(),1000);
  await q;if(!ok())return;
- {let s=(Array.isArray(v?.shouts)?v.shouts:[]).map(x=>str(x,40)).filter(Boolean).slice(0,8);if(s.length<4)s=[...(rule(t)?.shouts||[]),...shuffle(FALL)].slice(0,8);said=t;heard=s.slice(0,3);await cheer(s,0,id);if(!ok())return;$('bow').hidden=$('ocard').hidden=false}
+ {let s=(Array.isArray(v?.shouts)?v.shouts:[]).map(x=>str(x,40)).filter(Boolean).slice(0,8);if(s.length<4)s=[...rule(t).shouts.slice(0,6),...shuffle(FALL)].slice(0,8);said=t;heard=s.slice(0,3);await cheer(s,0,id);if(!ok())return;$('bow').hidden=$('ocard').hidden=false}
  lock(false)}
 async function bow(){if(busy)return;const id=++run;lock(true);S.on();actor.classList.add('bow');await sleep(900);if(id!==run)return;bows=Math.min(4,bows+1);setTimeout(()=>actor.classList.remove('bow'),700);await cheer(shuffle(BOW).slice(0,6),bows,id);if(id===run)lock(false)}
 $('oc').onclick=e=>{const b=e.target.closest('button');if(b)b.id==='bow'?bow():b.id==='ocard'?poster():act(b.textContent)};

@@ -45,7 +45,8 @@ const S={mute:false,ep:0,
    const stop=()=>{end();try{speechSynthesis.cancel()}catch(e){}};S.hush=end;u.onend=u.onerror=()=>S.utter===u&&end();
    timer=setTimeout(stop,2000);u.onstart=()=>{if(S.utter===u&&S.hush){clearTimeout(timer);timer=setTimeout(stop,5000+t.length*400)}};speechSynthesis.speak(u)}catch(e){end()}})}};
 S.load();
-const samP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
+// 답변은 rules.js에 준비된 문구를 쓴다. AI는 window.HEAVEN_AI=true일 때만 부른다 (기본은 꺼짐, 호출도 비용도 없음)
+const samP=(async()=>{if(window.HEAVEN_AI!==true)return null;try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
 const CARE='이 말엔 환호 대신 옆에 있을게요. 말해줘서 고마워요. 많이 힘들면 혼자 있지 말고 믿는 사람이나 자살예방상담전화 109에 연락해요. 24시간 받아요.';
 const MOOD='mood는 이렇게 고른다. "care": 자살·자해 암시, 사별, 폭력 피해, 심각한 병이나 진짜 괴로움을 털어놓은 말. "nope": 혐오나 실제로 남을 해치겠다는 말. 나머지는 모두 "cheer" ("배고파 죽겠다" 같은 과장은 cheer).';
 // 항상 {mood,...}를 준다. 로컬 위험 판단이 먼저이고 AI는 이를 낮추지 못한다.
@@ -72,9 +73,11 @@ async function keepsake(room,title,lines,paint){
  const here=visit;await fonts(room+title+lines.join('')+'자존감 천국');
  const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');
  g.fillStyle='#fff8e6';g.fillRect(0,0,900,1200);g.save();g.beginPath();g.rect(36,36,828,664);g.clip();g.translate(36,36);await paint(g,828,664);g.restore();
- g.textAlign='center';g.fillStyle='#b3202f';let fs=64,T;do{g.font=`${fs}px ${BIG}`;T=wrap(g,title,800);fs-=6}while(T.length>2&&fs>34);
- let y=790;T.slice(0,3).forEach(l=>{g.fillText(l,450,y);y+=fs+16});
- g.fillStyle='#3d1029';g.font=`600 31px ${TXT}`;y+=8;for(const t of lines){const L=wrap(g,t,780);if(y+L.length*43>1115)break;L.forEach(l=>{g.fillText(l,450,y);y+=43});y+=12}
+ g.textAlign='center';let fs=64,T;do{g.font=`${fs}px ${BIG}`;T=wrap(g,title,800);fs-=6}while(T.length>2&&fs>34);T=T.slice(0,3);
+ // 글의 높이를 먼저 재고, 그림과 아래 이름 사이 가운데에 놓는다
+ const big=g.font,gap=fs+16,TX=`600 31px ${TXT}`,P=[];g.font=TX;let tall=T.length*gap+8;for(const t of lines){const L=wrap(g,t,780);if(790-gap+tall+L.length*43>1072)break;P.push(L);tall+=L.length*43+12}
+ let y=700+Math.max(90,(405-tall)/2+gap);g.font=big;g.fillStyle='#b3202f';T.forEach(l=>{g.fillText(l,450,y);y+=gap});
+ g.fillStyle='#3d1029';g.font=TX;y+=8;for(const L of P){L.forEach(l=>{g.fillText(l,450,y);y+=43});y+=12}
  g.font=`30px ${BIG}`;g.fillStyle='#d98a1f';g.fillText('자존감 천국 · '+room,450,1160);
  const b=await new Promise(r=>c.toBlob(r,'image/png'));if(visit!==here)return;
  shot={b,n:`자존감천국_${room.replace(/ /g,'')}.png`};if(shotUrl)URL.revokeObjectURL(shotUrl);shotUrl=URL.createObjectURL(b);
@@ -82,4 +85,4 @@ async function keepsake(room,title,lines,paint){
 $('pclose').onclick=()=>$('photo').close();
 $('psave').onclick=async()=>{try{await saveImg(shot.n,shot.b);$('psave').textContent='저장했어요'}catch(e){$('phint').textContent='저장이 안 됐어요. 카드를 길게 눌러 저장해보세요'}};
 const str=(v,n)=>typeof v==='string'&&v.trim()?v.trim().slice(0,n):'';
-function confetti(box,n,cols=['#ff9fb2','#fff1cf','#e8364f','#5f8cff']){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='c';e.style.cssText=`left:${R(0,100)}%;background:${pick(cols)};--x:${R(-90,90)}px;animation-duration:${R(2.2,4.6)}s;animation-delay:${R(0,1.6)}s`;box.append(e);setTimeout(()=>e.remove(),6500)}}
+function confetti(box,n,cols=['#ff9fb2','#fff1cf','#e8364f','#5f8cff'],side){for(let i=0;i<n;i++){const l=side&&i%2;const e=document.createElement('i');e.className='c';e.style.cssText=`left:${side?l?R(64,100):R(0,36):R(0,100)}%;background:${pick(cols)};--x:${side?l?R(0,60):R(-60,0):R(-90,90)}px;animation-duration:${R(2.2,4.6)}s;animation-delay:${R(0,1.6)}s`;box.append(e);setTimeout(()=>e.remove(),6500)}}

@@ -5,8 +5,6 @@ async function say(t,id){gs.textContent='';guard.classList.add('gt');for(const c
 const SLOT=[[2,80,-5],[66,78,4],[34,85,-2],[-6,66,3],[78,64,-4],[8,87,3],[60,88,-3]];
 function slip(t){const box=$('slips'),i=log.length-1,[x,y,r]=SLOT[i%7];if(box.children.length>=7)box.firstChild.remove();const e=document.createElement('div');e.className='slip';e.textContent=t;e.style.cssText=`left:min(${x}%,calc(100% - 120px));top:${y}%;transform:rotate(${r}deg)`;box.append(e)}
 const lean=()=>guard.style.setProperty('--z',Math.min(1.32,1+log.length*.05+tries*.04));
-const FB=['그걸 아무렇지 않게 말씀하시는 태도에 제가 다 숙연해집니다.','20년 근무하면서 이렇게 정확한 문장은 처음 들어봅니다.','잠깐만요, 방금 그 말 벽에 새기겠습니다.','그 말을 고르신 안목에 감탄했습니다. 형량 추가입니다.','지금 그 한마디로 이 건물 난방이 필요 없어졌습니다.','꾸밈이 없으십니다. 그게 제일 어려운 건데 말입니다.'];
-let fb=[];
 const add=n=>{years+=n;$('term').textContent=`형량 ${years}년`};
 async function tell(t){
  if(busy)return;const id=++run;lock(true);S.on();gs.textContent='…';
@@ -19,7 +17,7 @@ JSON만 출력: {"mood":"cheer","praise":"..."}`,20000,()=>{if(id===run){run++;g
  if(v?.mood==='care')gs.textContent=CARE;
  else if(v.mood==='wait')await say('죄송합니다. 제가 잠시 말을 놓쳤습니다. 한 번만 더 들려주시겠습니까.',id);
  else if(v?.mood==='nope')await say('그 말은 칭찬하지 않겠습니다. 다른 말을 들려주십시오.',id);
- else{if(!fb.length)fb=shuffle(FB);const p=str(v?.praise,140)||(r=>r&&!log.includes(r)?r:fb.pop())(rule(t)?.praise);log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,900,1,.5);add(3+(Math.random()*6|0))}
+ else{const p=str(v?.praise,140)||rule(t).praise;log.push(p);talk.push({수감자:t,교도관:p});lean();await say(p,id);if(id!==run)return;slip(p);S.burst(.09,900,1,.5);add(3+(Math.random()*6|0))}
  if(id===run)lock(false)}
 const NO=['나가신다고요? 그 결단력 때문에 더 못 보내드립니다. 5년 추가.','열쇠 말씀이십니까. 아까 감동해서 삼켰습니다.','문 쪽을 바라보시는 눈빛도 훌륭하십니다. 10년 추가.','이렇게 예의 바른 탈옥 시도는 처음입니다. 기록에 남기겠습니다.'];
 async function escape(){

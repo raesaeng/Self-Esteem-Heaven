@@ -18,7 +18,6 @@ async function draw(a){
  return new Promise(r=>c.toBlob(r,'image/png'))}
 async function show(a,old){const id=old?++run:run;const b=await draw(a);if(id!==run)return;blob=b;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);cert.src=url;cert.alt=`상장. ${a.title}. ${a.name}. ${a.text}`;aw.hidden=true;$('shelf').hidden=true;cert.hidden=false;hall.className='scene won';$('ain').hidden=true;$('aout').hidden=false;$('save').hidden=!canSave();$('hint').hidden=canSave();$('hint').textContent='상장을 길게 누르면 저장할 수 있어요'}
 function idle(){run++;$('host').setAttribute('class','');hall.className='scene';cert.hidden=true;$('hint').hidden=true;aw.hidden=false;aw.className='';aw.textContent='오늘 무슨 일이 있었나요? 사소할수록 좋습니다';$('ain').hidden=false;$('aout').hidden=true;$('save').textContent='상장 저장';shelf();lock(false)}
-const FB=[['굳이 기억한 상','남들은 그냥 지나칠 순간을 굳이 기억해 여기까지 가져왔기에'],['조용한 위업상','아무도 보지 않는 곳에서도 묵묵히 하루를 살아냈기에'],['오늘의 결정적 순간상','별일 아닌 척했으나 사실은 오늘의 가장 중요한 장면이었기에']];
 const host=m=>{$('host').setAttribute('class',m);hall.classList.toggle('cer',!!m)};
 async function give(t){
  if(busy)return;const id=++run,ok=()=>id===run;lock(true);S.on();$('shelf').hidden=true;aw.className='';aw.textContent='오늘의 수상자를 발표하겠습니다';const nm=$('an').value.trim();store.set('heaven-name',nm);
@@ -35,7 +34,7 @@ JSON만 출력: {"mood":"cheer","title":"...","text":"..."}`,24000,()=>{if(ok())
  const v=await p;await m;if(!ok())return;
  if(v.mood==='wait'){host('');aw.className='small';aw.textContent='시상위원회 회의가 길어지고 있어요. 한 번만 더 알려주시겠어요?';return lock(false)}
  if(v?.mood==='nope'){host('');aw.className='small';aw.textContent='시상위원회가 그 일에는 상을 드리지 않기로 했습니다.';return lock(false)}
- const f=pick(FB),q=rule(t),d=new Date(),a={title:str(v?.title,24)||q?.title||f[0],text:str(v?.text,170)||q?.text||`위 사람은 「${t}」 하나로, ${f[1]} 이 상을 드립니다.`,name:nm||'오늘을 산 사람',date:`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+ const q=rule(t),d=new Date(),a={title:str(v?.title,24)||q.title,text:str(v?.text,170)||q.text,name:nm||'오늘을 산 사람',date:`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
  aw.textContent=a.title;host('in give');S.fanfare();setTimeout(()=>{if(ok()){S.applause(5.5,.8);S.roar(.4)}},500);await sleep(2300);if(!ok())return;
  await show(a);if(!ok())return;host('');hall.className='scene won';confetti($('afx'),70,['#c22f3f','#fff8e6','#2f1a4a','#ff9fb2']);
  store.set(KEY,[...store.get(KEY,[]),a].slice(-30));lock(false)}
