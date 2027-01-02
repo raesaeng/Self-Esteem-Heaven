@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>자존감 천국</title>
+<meta name="claude:search" content="자존감 천국: 오늘 느끼고 싶은 기분을 골라 네 개의 문 중 하나로 들어가는 체험형 페이지. 칭찬감옥에선 자신에 대해 좋은 말을 해야 풀려나고, 기립박수에선 관객이 열광하고, 나만의 시상식에선 사소한 일에 상장을 받고, 개선장군에선 아무것도 안 해도 행진 환영을 받는다. 결과는 기념 카드 이미지로 남길 수 있다. 노을빛 구름 위에 문들이 서 있다. Self-esteem playground, praise rooms.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{--ink:#3d1029;--cream:#fff1cf;--pink:#ff9fb2;--big:"Black Han Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#f08a4b;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;word-break:keep-all}
+button,input{font:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:0 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hub{position:relative;min-height:100%;overflow:hidden;background:linear-gradient(#e0603f,#f59a55 42%,#ffd089 78%,#ffe3ae);display:flex;flex-direction:column;justify-content:center;padding:28px 16px 40px}
+#hub header{position:relative;text-align:center;z-index:2}
+#hub h1{margin:0;font:clamp(46px,12vw,84px)/1 var(--big);color:#fff6df}
+#hub header p{margin:10px 0 0;font-weight:600}
+#hub h2{margin:26px 0 18px;font:clamp(22px,5.6vw,32px)/1.25 var(--big);font-weight:400}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#doors{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;max-width:980px;width:100%;margin:0 auto}
+#doors a{color:inherit;text-decoration:none;text-align:center;border-radius:12px}
+#doors svg{display:block;width:100%;max-width:190px;margin:auto;overflow:visible;transition:transform .25s}
+#doors a:hover svg,#doors a:active svg{transform:translateY(-8px)}
+#doors b{display:block;font:24px/1.2 var(--big);font-weight:400;margin-top:8px}
+#doors span{display:block;font-size:15px;line-height:1.4;max-width:15em;margin:4px auto 0;text-wrap:balance}
+@media(max-width:640px){#doors{grid-template-columns:1fr 1fr}#doors svg{max-width:124px}#hub{padding-top:22px}#hub h2{margin:18px 0 12px}}
+</style>
+<main id="hub">
+<svg id="sky" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="400" cy="330" r="250" fill="#ffc46f" opacity=".55"/><circle cx="400" cy="330" r="170" fill="#ffd991" opacity=".6"/>
+<g fill="#ffdba6" opacity=".75"><path d="M-40 250q40-60 100-30 40-60 110-16 60-10 70 46H-40z"/><path d="M560 190q30-44 80-24 40-44 96-10 70 0 90 34H560z"/></g>
+<path d="M-20 560q60-80 140-40 70-70 160-14 70-50 150 0 70-60 160 0 90-50 150 10 60-20 90 44v260H-20z" fill="#ffe9c4"/>
+<path d="M-20 680q80-60 160-20 90-60 180 0 90-50 170 6 100-60 180 0 80-30 160 30v130H-20z" fill="#fff5e0"/></svg>
+<header><h1>자존감 천국</h1><p>아무것도 증명하지 않아도 되는 곳.</p><h2>오늘은 어떤 기분을 느끼고 싶나요?</h2></header>
+<nav id="doors">
+<a href="#prison"><svg viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="184" rx="78" ry="10" fill="#d98b57" opacity=".5"/><path d="M14 184V12h132v172z" fill="#5b4a57"/><path d="M26 184V24h108v160z" fill="#f2b441"/><g fill="#352733"><path d="M36 24h8v160h-8zM58 24h8v160h-8zM80 24h8v160h-8zM102 24h8v160h-8zM122 24h8v160h-8z"/><path d="M26 58h108v9H26zM26 142h108v9H26z"/><rect x="96" y="88" width="34" height="38" rx="4"/></g><path d="M113 98a6 6 0 0 1 3 11l2 9h-10l2-9a6 6 0 0 1 3-11z" fill="#f2b441"/></svg><b>칭찬감옥</b><span>무슨 말을 해도 칭찬받는 방.</span></a>
+<a href="#ovation"><svg viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="184" rx="78" ry="10" fill="#d98b57" opacity=".5"/><path d="M12 184V10h136v174z" fill="#2e0a12"/><path d="M80 14l44 160H36z" fill="#fff1cf" opacity=".85"/><ellipse cx="80" cy="174" rx="44" ry="8" fill="#ffd98a"/><path d="M80 120v52" stroke="#352733" stroke-width="3"/><circle cx="80" cy="116" r="7" fill="#352733"/><path d="M12 10h52q-4 92-34 130 2 26-2 44H12z" fill="#b3202f"/><path d="M12 10h20q2 90-14 174h-6z" fill="#861622"/><path d="M148 10H96q4 92 34 130-2 26 2 44h16z" fill="#b3202f"/><path d="M148 10h-20q-2 90 14 174h6z" fill="#861622"/><path d="M8 6h144v20q-12 14-24 0-12 14-24 0-12 14-24 0-12 14-24 0-12 14-24 0-12 14-24 0z" fill="#d6303f"/></svg><b>기립박수</b><span>당신의 아무 말에도 관객들이 열광합니다.</span></a>
+<a href="#award"><svg viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="184" rx="78" ry="10" fill="#d98b57" opacity=".5"/><path d="M16 184V78q0-66 64-66t64 66v106z" fill="#d99a1f"/><path d="M27 184V80q0-56 53-56t53 56v104z" fill="#2f1a4a"/><g stroke="#4c2e73" stroke-width="7"><path d="M80 96V26M80 96l36-56M80 96L44 40M80 96l52-22M80 96L28 74"/></g><path d="M56 72h48q0 48-19 54v14h13v14H62v-14h13v-14q-19-6-19-54z" fill="#f6c044"/><path d="M56 80q-18 0-12 18 5 12 20 14M104 80q18 0 12 18-5 12-20 14" fill="none" stroke="#f6c044" stroke-width="6"/><path d="M62 78h9q0 26 7 38-15-8-16-38z" fill="#fff1cf"/><path d="M50 184l12-30h36l12 30z" fill="#c22f3f"/></svg><b>나만의 시상식</b><span>오늘의 사소한 성취에 상을 수여합니다.</span></a>
+<a href="#triumph"><svg viewBox="0 0 160 190" aria-hidden="true"><ellipse cx="80" cy="184" rx="80" ry="10" fill="#d98b57" opacity=".5"/><path d="M6 184V34h148v150h-40V104q0-34-34-34t-34 34v80z" fill="#f3dfbd"/><path d="M6 34h22v150H6zM46 184v-80q0-34 34-34t34 34v80z" fill="#d6b487"/><path d="M0 22h160v16H0zM12 10h136v12H12z" fill="#e6caa0"/><path d="M56 184v-78q0-26 24-26t24 26v78z" fill="#5aa7d6"/><path d="M56 184l18-46h12l18 46z" fill="#e8c990"/><path d="M14 52h22v52l-11-10-11 10zM124 52h22v52l-11-10-11 10z" fill="#c22f3f"/><path d="M58 50h44" stroke="#a97f4c" stroke-width="7" stroke-linecap="round"/></svg><b>개선장군</b><span>아무 일도 이루지 않아도 성대한 환영을 받습니다.</span></a>
+</nav></main>
+
+<style>
+.room{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;color:var(--cream);color-scheme:dark}
+.scene{position:relative;flex:1;overflow:hidden}
+#bar{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;color:var(--cream)}
+#bar button{background:#1b0810cc;color:var(--cream);font-size:15px}#bar b{font:20px/1 var(--big);font-weight:400;background:#1b0810cc;padding:8px 12px;border-radius:6px}
+.room form{padding:10px 16px max(14px,env(safe-area-inset-bottom));z-index:6}
+.row{max-width:680px;margin:auto;display:flex;gap:8px}.chips{flex-wrap:wrap;padding-bottom:10px}
+.chips button{font-size:15px;color:var(--cream);background:#fff2}.room form .hot{background:var(--pink);color:#2a060c;font-weight:600}
+.room input{flex:1;height:50px;width:100%;border:2px solid #fff5;border-radius:6px;background:#0005;color:var(--cream);padding:0 14px}
+.room input::placeholder{color:#fff1cfb0}.go1{background:var(--cream);color:#2a060c;font-weight:600;white-space:nowrap}
+.c{position:absolute;top:-24px;width:9px;height:15px;animation:fall linear both}@keyframes fall{to{transform:translate(var(--x),110vh) rotate(900deg)}}
+</style>
+<div id="bar" hidden><button id="back" type="button">천국으로</button><b id="rn"></b><button id="snd" type="button">소리 끄기</button></div>
+
+<style>
+#r-prison{background:#2b1e2b}#cell{background:#e0a03a}
+#cell::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 58px,#c4852a 58px 61px)}
+#guard{position:absolute;left:50%;bottom:-6%;height:72%;aspect-ratio:1;transform:translateX(-50%) scale(var(--z,1));transform-origin:50% 60%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+#guard svg{width:100%;height:100%;overflow:visible}
+#gm{transform-box:fill-box;transform-origin:50% 0}.gt #gm{animation:gm .16s infinite alternate}@keyframes gm{to{transform:scaleY(1.9)}}
+#ge{transform-box:fill-box;transform-origin:center;animation:bl 4.6s infinite}@keyframes bl{0%,95%,100%{transform:none}97.5%{transform:scaleY(.08)}}
+#bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(20% - 16px),#241823 calc(20% - 16px) calc(20% - 11px),#6b5767 calc(20% - 11px) calc(20% - 7px),#3a2a38 calc(20% - 7px) 20%);transition:transform 1.6s ease-in}
+#bars::after{content:"";position:absolute;inset:auto 0 10%;height:16px;background:#3a2a38;box-shadow:0 5px 0 #0003}.open #bars{transform:translateX(105%)}
+#gs{position:absolute;top:62px;left:14px;right:14px;max-width:560px;margin:auto;background:#fff8e6;color:#2b1e2b;border-radius:18px;padding:14px 18px;font-size:19px;line-height:1.45;font-weight:600;z-index:5;min-height:58px}
+#gs::after{content:"";position:absolute;left:50%;bottom:-16px;border:9px solid #0000;border-top-color:#fff8e6}
+.slip{position:absolute;width:128px;background:#fff8e6;color:#2b1e2b;font-size:13px;line-height:1.35;padding:8px 9px 0;border-bottom:9px solid #fff8e6;z-index:3;box-shadow:2px 3px 0 #0004;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#term{position:absolute;right:14px;bottom:8px;z-index:4;font:19px var(--big);background:#241823;padding:4px 10px;border-radius:4px}
+#freed{position:absolute;inset:0;z-index:7;background:#fbd68c;color:#2b1e2b;overflow:auto;padding:70px 20px 30px}
+#freed>*{max-width:560px;margin-inline:auto}#freed h3{font:40px/1.1 var(--big);font-weight:400;margin-block:0 8px}#freed ul{list-style:none;padding:0}#freed li{background:#fff8e6;padding:12px 14px;margin-bottom:8px;font-weight:600}
+#fkey{font:28px/1.25 var(--big);color:#b3202e;word-break:keep-all;overflow-wrap:anywhere}#freed button{background:#2b1e2b;color:#fff1cf}
+</style>
+<section class="room" id="r-prison" hidden><div class="scene" id="cell">
+<div id="guard"><svg viewBox="0 0 400 400" aria-hidden="true"><path d="M10 420q4-110 120-124h140q116 14 120 124z" fill="#4b3a78"/><path d="M130 296l70 60 70-60-20-16h-100z" fill="#e9e0f5"/><path d="M188 330h24l10 80h-44z" fill="#2b1e2b"/><path d="M296 340l9 17 19 3-14 13 4 19-18-9-17 9 3-19-14-13 19-3z" fill="#f6c044"/><path d="M160 240h80v56q-40 26-80 0z" fill="#d1946a"/><ellipse cx="96" cy="180" rx="18" ry="26" fill="#e0a57c"/><ellipse cx="304" cy="180" rx="18" ry="26" fill="#d1946a"/><path d="M96 150q0-80 104-80t104 80v40q-4 92-104 96-100-4-104-96z" fill="#efb88f"/><path d="M96 150q0-50 40-68-20 60-8 120 10 50 40 78-68-16-72-90z" fill="#f8cca8"/><g id="ge"><ellipse cx="158" cy="176" rx="19" ry="23" fill="#fff"/><ellipse cx="242" cy="176" rx="19" ry="23" fill="#fff"/><circle cx="160" cy="179" r="14" fill="#2b1e2b"/><circle cx="240" cy="179" r="14" fill="#2b1e2b"/><circle cx="165" cy="172" r="5.5" fill="#fff"/><circle cx="245" cy="172" r="5.5" fill="#fff"/><circle cx="154" cy="186" r="3" fill="#fff"/><circle cx="234" cy="186" r="3" fill="#fff"/></g><path d="M136 146q20-16 42-4M264 146q-20-16-42-4" stroke="#4a2a1c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M200 184q-16 26-2 30h12" fill="none" stroke="#c07f55" stroke-width="5" stroke-linecap="round"/><ellipse cx="128" cy="214" rx="19" ry="11" fill="#ee8f7c" opacity=".7"/><ellipse cx="272" cy="214" rx="19" ry="11" fill="#ee8f7c" opacity=".7"/><path id="gm" d="M174 243q26 18 52 0-4 20-26 20t-26-20z" fill="#8a2c30"/><path d="M200 222q-16-8-36 6-8 6-20 4 12 18 56 8 44 10 56-8-12 2-20-4-20-14-36-6z" fill="#4a2a1c"/><path d="M84 128q10-86 116-86t116 86q-116-34-232 0z" fill="#5b4791"/><path d="M84 128q116-36 232 0l-10 22q-106-28-212 0z" fill="#2b1e2b"/><path d="M200 60l8 15 17 3-12 12 3 17-16-8-16 8 3-17-12-12 17-3z" fill="#f6c044"/></svg></div>
+<div id="bars"></div><div id="slips" aria-hidden="true"></div><div id="term">형량 0년</div><p id="gs" aria-live="polite" style="margin-block:0"></p>
+<div id="freed" hidden><h3>석방</h3><p>이 말로 문이 열렸습니다.</p><p id="fkey"></p><p id="fnote"></p><ul id="fl"></ul><button type="button" id="again">다시 수감되기</button> <button type="button" id="pcard">칭찬 카드 받기</button></div></div>
+<form id="pf"><div class="row chips" id="pc"><button type="button" data-fill="나는 은근히 ">나는 은근히…</button><button type="button" data-fill="그래도 나는 ">그래도 나는…</button><button type="button" class="hot" id="esc">못 하겠어요</button></div><div class="row"><input id="ps" maxlength="80" autocomplete="off" aria-label="교도관에게 할 말" placeholder="나는 어떤 사람인가요?"><button class="go1">말하기</button></div></form></section>
+
+<style>
+#r-ovation{background:#150407}
+#stage{background:repeating-linear-gradient(90deg,#5a0d17 0 14px,#7d1420 26px,#94202c 34px,#7d1420 42px,#4a0a13 60px)}
+#floor{position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#7a4526,#3b1d10);border-top:6px solid #2a0a08}
+#cone{position:absolute;left:50%;top:0;width:min(120vw,620px);height:78%;transform:translateX(-50%);background:linear-gradient(#fff1cfb0,#fff1cf38);clip-path:polygon(47% 0,53% 0,80% 100%,20% 100%);opacity:0}
+#pool{position:absolute;left:50%;top:73%;width:min(74vw,380px);height:10%;transform:translateX(-50%);border-radius:50%;background:#ffe3a3;opacity:0}
+#actor,#mic{position:absolute;bottom:22%;left:50%;height:46%;transform:translateX(-50%)}#actor{aspect-ratio:1/2;transition:left 2.6s linear}#mic{aspect-ratio:60/400}
+#actor.off{left:-30%}#actor svg,#mic svg{width:100%;height:100%;display:block;overflow:visible}
+#body{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s}.bow #body{transform:scaleY(.72) translateY(4%)}
+.leg,.arm{transform-box:fill-box;transform-origin:50% 0}.walk .l1,.walk .a2{animation:leg .86s infinite ease-in-out}.walk .l2,.walk .a1{animation:leg .86s -.43s infinite ease-in-out}@keyframes leg{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
+#mouth{transform-box:fill-box;transform-origin:center}.talk #mouth{animation:talk .22s infinite alternate}@keyframes talk{to{transform:scaleY(3.4)}}
+#shade{position:absolute;inset:0;background:#0b0103;opacity:.5}.dark #shade{opacity:.93}.lit #shade{opacity:0}.lit #cone,.lit #pool{opacity:1}.care #shade{opacity:.3}.care #cone{opacity:.45}.care #pool{opacity:.7}
+#steps{position:absolute;bottom:26%;font:30px var(--big);color:#a98a7e;opacity:0}#steps.on{animation:step .42s}@keyframes step{0%{opacity:1}100%{opacity:0}}
+#line{position:absolute;top:68px;left:0;right:0;padding:0 20px;margin:0;text-align:center;font:clamp(28px,7.4vw,50px)/1.15 var(--big);overflow-wrap:anywhere;z-index:4;text-shadow:0 3px 0 #1d0307}#line.small{font-size:clamp(21px,5.2vw,32px);line-height:1.35}
+#crowd{position:absolute;inset:auto 0 0;height:24%;z-index:2}.p{position:absolute;width:76px;margin-left:-38px}.p svg{display:block;width:100%;overflow:visible}.p .hands{transform:translateY(64px);transition:transform .25s}.cheer .p{animation:hop .46s infinite alternate ease-out}.cheer .p .hands{transform:none}@keyframes hop{to{transform:translateY(-22px)}}
+#fx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.b{position:absolute;max-width:min(78vw,340px);background:var(--cream);color:#2a060c;font-weight:600;padding:6px 13px;border-radius:16px;animation:pop 3.4s both}
+@keyframes pop{0%{transform:scale(.3) translateY(24px);opacity:0}8%{transform:scale(1.1);opacity:1}14%,82%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:0}}
+</style>
+<section class="room" id="r-ovation" hidden><div class="scene" id="stage"><div id="cone"></div><div id="floor"></div><div id="pool"></div>
+<div id="actor" class="off"><svg viewBox="0 0 200 400" aria-hidden="true"><g class="leg l1"><path d="M70 235h30l-4 140H72z" fill="#16264f"/><path d="M58 372h40v16H50q0-12 8-16z" fill="#1a1013"/></g><g class="leg l2"><path d="M100 235h30l-2 140h-24z" fill="#1d3166"/><path d="M103 372h38q9 4 9 16h-47z" fill="#1a1013"/></g><g id="body"><g class="arm a1"><path d="M56 124q-22 6-24 40l-4 70h20l12-66z" fill="#1f3a80"/><circle cx="38" cy="240" r="11" fill="#e9b48d"/></g><path d="M58 122q42-20 84 0l10 128q-52 14-104 0z" fill="#2b50ab"/><path d="M58 122q20-10 34-12l-20 144q-14-1-24-4z" fill="#234390"/><path d="M84 110h32l-16 62z" fill="#fff6e6"/><path d="M96 120h8l5 38-9 12-9-12z" fill="#d9304a"/><g class="arm a2"><path d="M144 124q22 6 24 40l4 70h-20l-12-66z" fill="#2b50ab"/><circle cx="162" cy="240" r="11" fill="#f3c39d"/></g><path d="M88 92h24v22q-12 10-24 0z" fill="#dca27a"/><ellipse cx="100" cy="64" rx="35" ry="41" fill="#f3c39d"/><path d="M65 66q-9-52 38-50 44 2 33 50-6-22-20-27-26 8-44 3-6 8-7 24z" fill="#2a1712"/><path d="M77 54l15 4M123 54l-15 4" stroke="#2a1712" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="67" r="3.6" fill="#1d0f0c"/><circle cx="114" cy="67" r="3.6" fill="#1d0f0c"/><path d="M100 68l-4 11h7" fill="none" stroke="#c98a62" stroke-width="2.5"/><ellipse id="mouth" cx="100" cy="89" rx="8" ry="2" fill="#7a2a26"/></g></svg></div>
+<div id="mic"><svg viewBox="0 0 60 400" aria-hidden="true"><path d="M30 142v240" stroke="#c9c2bd" stroke-width="5"/><ellipse cx="30" cy="386" rx="28" ry="7" fill="#2b2427"/><rect x="22" y="112" width="16" height="36" rx="5" fill="#2b2427"/><circle cx="30" cy="108" r="13" fill="#8d8785"/><path d="M19 104h22M19 111h22M25 97v22M35 97v22" stroke="#5c5655" stroke-width="1.6"/></svg></div>
+<div id="shade"></div><div id="steps" aria-hidden="true">뚜벅</div><p id="line" aria-live="polite">아무 말이나 하세요</p><div id="crowd" aria-hidden="true"></div><div id="fx" aria-hidden="true"></div></div>
+<form id="of"><div class="row chips" id="oc"><button type="button">양말 짝짝이로 신음</button><button type="button">택배 뜯음</button><button type="button">3일째 머리 안 감음</button><button type="button" class="hot" id="bow" hidden>한 번 더 인사하기</button><button type="button" id="ocard" hidden>기념 카드 받기</button></div><div class="row"><input id="os" maxlength="60" autocomplete="off" aria-label="무대에서 할 말" placeholder="아무 말이나"><button class="go1">무대로</button></div></form></section>
+
+<style>
+#r-award{background:#2f1a4a}#hall{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:62px 16px 6px}
+#rays{position:absolute;left:50%;top:44%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#3b2260 0 10deg,#2f1a4a 10deg 20deg);animation:spin 90s linear infinite}.won #rays{background:repeating-conic-gradient(#f0b12f 0 10deg,#dd9720 10deg 20deg)}@keyframes spin{to{transform:rotate(1turn)}}
+#aw{position:relative;text-align:center;font:clamp(28px,7.6vw,46px)/1.2 var(--big);margin:0;max-width:16em}#aw.small{font-size:clamp(20px,5vw,28px);line-height:1.4}
+#cert{position:relative;max-width:100%;max-height:100%;min-height:0;flex:0 1 auto;object-fit:contain;filter:none;animation:cert .7s cubic-bezier(.2,1.4,.4,1)}@keyframes cert{0%{transform:scale(.2) rotate(-14deg)}}
+#hint{position:relative;margin:6px 0 0;font-size:14px;color:#2f1a4a;font-weight:600}
+#host{position:absolute;left:50%;bottom:-3%;height:min(62%,110vw);aspect-ratio:1;overflow:visible;transform:translate(-50%,110%);transition:transform .8s cubic-bezier(.2,1.2,.4,1);visibility:hidden}#host.in{transform:translate(-50%,0);visibility:visible}
+#tr{transform-box:view-box;transform-origin:200px 340px;transition:transform .7s cubic-bezier(.2,1.5,.4,1)}#host.in.give{transform:translate(-50%,-13%)}#host.give #tr{transform:translateY(32px) scale(1.34)}
+.cer#hall{justify-content:flex-start;padding-top:84px}
+#shelf{position:relative;display:flex;gap:8px;overflow-x:auto;max-width:100%;margin-top:26px;padding-bottom:6px}#shelf button{flex:none;width:118px;background:#4c2e73;color:var(--cream);font-size:14px;line-height:1.3;padding:10px 8px}#shelf svg{display:block;margin:0 auto 5px;width:30px}
+#af .row+.row{margin-top:8px}#an{max-width:110px}
+</style>
+<section class="room" id="r-award" hidden><div class="scene" id="hall"><div id="rays"></div><svg id="host" viewBox="0 0 400 400" aria-hidden="true"><path d="M70 418h260v110H70z" fill="#1f7a72"/><path d="M70 420q0-130 92-146h76q92 16 92 146z" fill="#1f7a72"/><path d="M70 420q0-130 92-146-26 60-22 146z" fill="#175f59"/><path d="M166 272l34 74 34-74-14-12h-40z" fill="#fff8e6"/><path d="M200 300l-26-15v30zM200 300l26-15v30z" fill="#c22f3f"/><circle cx="200" cy="300" r="6" fill="#8a1f2c"/><path d="M180 232h40v36q-20 18-40 0z" fill="#b97a55"/><path d="M138 150q-22 90 8 112 20 6 20-20M262 150q22 90-8 112-20 6-20-20" fill="#3a1f2b"/><ellipse cx="200" cy="176" rx="58" ry="68" fill="#d99b72"/><path d="M138 176q-6-84 62-84t62 84q-12-44-44-54-34 30-80 54z" fill="#3a1f2b"/><path d="M164 166q12-9 24 0M212 166q12-9 24 0" stroke="#3a1f2b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M165 184q11-11 22 0M213 184q11-11 22 0" stroke="#2b1e2b" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="158" cy="204" rx="11" ry="7" fill="#e8836f" opacity=".7"/><ellipse cx="242" cy="204" rx="11" ry="7" fill="#e8836f" opacity=".7"/><path d="M200 186l-5 16h9" fill="none" stroke="#b0724d" stroke-width="3"/><path d="M174 212q26 8 52 0-4 24-26 24t-26-24z" fill="#8a2c30"/><path d="M179 214q21 5 42 0l-3 7h-36z" fill="#fff"/>
+<g id="tr"><path d="M88 400q-6-60 64-70l10 24q-34 14-38 50zM312 400q6-60-64-70l-10 24q34 14 38 50z" fill="#175f59"/><g transform="translate(125 222) scale(2.5)"><path d="M14 6h32q0 32-13 36v10h10v10H17V52h10V42Q14 38 14 6z" fill="#f6c044"/><path d="M14 11Q0 11 5 24q4 9 13 10M46 11q14 0 9 13-4 9-13 10" fill="none" stroke="#f6c044" stroke-width="4"/><path d="M18 9h6q0 18 4 26-9-6-10-26z" fill="#fff1cf"/></g><ellipse cx="160" cy="350" rx="17" ry="14" fill="#d99b72"/><ellipse cx="240" cy="350" rx="17" ry="14" fill="#d99b72"/></g></svg><p id="aw" aria-live="polite"></p><img id="cert" alt="" hidden><p id="hint" hidden></p><div id="shelf"></div><div id="afx" style="position:absolute;inset:0;pointer-events:none" aria-hidden="true"></div></div>
+<form id="af"><div id="ain"><div class="row chips" id="ac"><button type="button">이불 밖으로 나옴</button><button type="button">물 한 잔 마심</button><button type="button">아무것도 안 함</button></div><div class="row"><input id="an" maxlength="10" autocomplete="off" aria-label="상장에 적을 이름" placeholder="이름"><input id="at" maxlength="60" autocomplete="off" aria-label="오늘의 사소한 일" placeholder="오늘의 사소한 일"><button class="go1">상 받기</button></div></div><div class="row" id="aout" hidden><button type="button" class="go1" id="save" style="flex:1">상장 저장</button><button type="button" class="hot" id="more" style="flex:1">하나 더 받기</button></div></form></section>
+
+<style>
+#r-triumph{background:#5aa7d6}#road{width:100%;height:100%;display:block;touch-action:manipulation}
+#herald{position:absolute;top:66px;left:0;right:0;margin:0;padding:0 18px;text-align:center;font:clamp(30px,8.4vw,58px)/1.15 var(--big);color:#7d1420;-webkit-text-stroke:7px #fff6df;paint-order:stroke fill;pointer-events:none}
+#tb{position:absolute;left:50%;display:flex;gap:8px;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%)}#tb button{background:#b3202f;color:#fff6df;font-weight:600;min-height:52px;padding:0 22px;white-space:nowrap}#tb #tcard{background:#fff6df;color:#7d1420}
+#photo{border:0;padding:0;margin:auto;background:none;max-width:94vw;color:#fff1cf;text-align:center}#photo[open]{display:block}#photo::backdrop{background:#1b0810e6}#pimg{display:block;max-width:100%;max-height:calc(100dvh - 130px);margin:auto}#phint{margin:8px 0;min-height:1.5em;font-size:15px}#photo div{display:flex;gap:8px;justify-content:center}#photo button{background:#fff1cf;color:#2a060c;font-weight:600}#photo #psave{background:var(--pink)}
+</style>
+<section class="room" id="r-triumph" hidden><div class="scene"><canvas id="road" aria-label="양쪽에서 사람들이 환호하는 개선 행진길"></canvas><p id="herald" aria-live="polite"></p><div id="tb"><button id="wave" type="button">손 흔들어주기</button><button id="tcard" type="button">기념 카드 받기</button></div></div></section>
+
+<dialog id="photo" aria-label="기념 카드"><img id="pimg" alt=""><p id="phint" role="status"></p><div><button type="button" id="psave">카드 저장</button><button type="button" id="pclose">닫기</button></div></dialog>
+
+<script src="js/common.js"></script><script src="js/safety.js"></script><script src="js/rules.js"></script><script src="js/selftalk.js"></script><script src="js/prison.js"></script><script src="js/ovation.js"></script><script src="js/award.js"></script><script src="js/triumph.js"></script><script src="js/main.js"></script>
+</body>
+</html>
